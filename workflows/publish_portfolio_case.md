@@ -1,0 +1,31 @@
+# SOP: Publish a project on the portfolio site
+
+**Objective:** present a finished FlowPilot project on https://julia-wozniak-portfolio.vercel.app so a recruiter understands the business problem in 30 seconds and can see it work.
+
+**Inputs:** a project that passed the Definition of Done, its README, screenshot and video.
+
+**Site repo:** `julia-wozniak-portfolio` (cloned to `Projekty_do_przeniesienia/portfolio-site`). TanStack Start + React + Tailwind, deployed by Vercel from `main`. Read its `CLAUDE.md`, `AGENTS.md` and `docs/BRIEF.md` before any change, and follow them (frontend-design skill, EN and PL in step, design tokens, no invented numbers, no em dashes).
+
+## Case study page (one per project)
+
+1. Name and one-sentence business problem.
+2. Who it is for (example client type).
+3. Workflow diagram (trigger, data, AI step, action, human check).
+4. Screenshot of the real n8n canvas.
+5. Tools used.
+6. Example input and output.
+7. Live demo (projects 01, 02, 03) or video (all projects).
+8. Business value, stated as what changes, never as invented percentages.
+9. "Demo on fictional data" note.
+10. Link to the project folder in `flowpilot-automations`.
+
+## Live demo architecture
+
+- Browser → site server route `/api/demo/<project>` → n8n Webhook (header `X-FlowPilot-Secret`).
+- The n8n webhook URL and secret live only in Vercel environment variables (`FLOWPILOT_N8N_BASE_URL`, `FLOWPILOT_DEMO_SECRET`), never in the browser bundle (no `VITE_` prefix).
+- The server route enforces: input length limits, a honeypot field, a per-IP rate limit, a 30 second timeout, and a friendly error message.
+- The n8n workflow receives `mode: "demo"`: it returns the result through Respond to Webhook, logs to the Sheet, and sends no email or Slack message to anyone.
+
+## Before pushing
+
+`npx tsc --noEmit -p .` and `npm run build` pass. Screenshots at desktop, mobile and reduced motion, in EN and PL. After the push, check the live site and run each live demo once.

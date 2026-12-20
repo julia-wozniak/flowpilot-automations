@@ -1,0 +1,19 @@
+# Secrets (never commit)
+.env
+.env.*
+credentials.json
+token.json
+
+# Disposable intermediates
+.tmp/
+
+# Raw (unsanitized) workflow exports
+*.raw.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+__pycache__/
+
+!.env.example

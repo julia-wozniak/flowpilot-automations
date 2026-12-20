@@ -1,0 +1,47 @@
+# SOP: Build one FlowPilot project
+
+**Objective:** take one project from idea to a tested n8n workflow that meets the Definition of Done.
+
+**Inputs:** the project row in the root README, the spec in `specs/<nn-name>.md`, the FlowPilot demo Google Sheet, the n8n credentials listed below.
+
+**Outputs:** a saved workflow in the n8n folder "FlowPilot", a sanitized `projects/<nn-name>/workflow.json`, the project README, prompts, sample data, and a test log.
+
+## Conventions
+
+- Workflow name: `FlowPilot 0N – <Project name>`. Tag: `flowpilot`.
+- Error workflow setting: `FlowPilot – Error Handler`.
+- Timezone: Europe/Warsaw.
+- The first node after the trigger is `Config` (Edit Fields): model ID, Sheet ID, tab names, Slack channel, mode (`live` or `demo`). Nothing else in the workflow hard-codes these values.
+- LLM calls: OpenRouter credential `OpenRouter Railway JW`, through the Basic LLM Chain with a Structured Output Parser. Models:
+  - `anthropic/claude-haiku-5.5` for classification, scoring and drafting.
+  - `anthropic/claude-sonnet-5.5` for document extraction only.
+- Emails to customers are always created as **Gmail drafts**, never sent.
+- Test and demo email addresses: plus-addresses of the demo inbox (`<inbox>+flowpilot-<role>@...`), set in each Config node. Customer addresses in sample data use `example.com`.
+- Never edit the original Łapka.pl or Invoice Workflow: duplicate them into a new FlowPilot workflow first.
+
+## Steps
+
+1. **Spec.** Write or update `specs/<nn-name>.md`: problem, trigger, node-by-node table, where AI is used and why, where plain logic is used instead, prompts with JSON schema, test cases (at least 3, one negative, one duplicate where it applies).
+2. **Read the n8n references** before writing code: `get_workflow_sdk_reference`, and `get_workflow_best_practices` for each technique involved.
+3. **Build** with `create_workflow_from_code` (or `update_workflow`), then `validate_workflow`. Fix every error and warning.
+4. **Test** with `prepare_workflow_pin_data` and `test_workflow` for every test case. Check the side effects (Sheet rows, Gmail drafts, Slack messages), not just the node output. Write the results into `projects/<nn-name>/README.md` under "Tests".
+5. **Definition of Done** (all 10 must be true):
+   1. Runs end to end on the sample data.
+   2. All credentials configured.
+   3. Input validated before processing.
+   4. Invalid input and API errors handled (error branch or error workflow).
+   5. No accidental duplicates.
+   6. Important steps logged; failures identifiable from the Error Log tab.
+   7. At least 3 test cases pass, including one negative.
+   8. Export contains no secrets (run the sanitizer, then grep).
+   9. README explains the business problem and the solution.
+   10. Screenshot and a 1 to 2 minute video exist.
+6. **Julia's check.** Julia opens the workflow, runs it once on real credentials and approves.
+7. **Export:** `python tools/export_sanitized_workflow.py <workflowId> projects/<nn-name>/workflow.json`.
+8. **Interview prep:** follow `workflows/interview_prep.md`.
+9. **Commit** to `flowpilot-automations` with a message describing what the workflow does.
+
+## Known constraints and lessons
+
+- Error Trigger workflows cannot be executed through MCP. Test them by making a test workflow fail on purpose.
+- Python and Node.js were not installed on the build machine on day 1 (Python launcher is the Windows Store stub). Install before running `tools/`.
