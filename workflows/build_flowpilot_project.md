@@ -44,4 +44,8 @@
 ## Known constraints and lessons
 
 - Error Trigger workflows cannot be executed through MCP. Test them by making a test workflow fail on purpose.
-- Python and Node.js were not installed on the build machine on day 1 (Python launcher is the Windows Store stub). Install before running `tools/`.
+- Python and Node.js were not installed on the build machine on day 1 (Python launcher is the Windows Store stub). Install before running `tools/`. Python is at `%LOCALAPPDATA%\Programs\Python\Python313\python.exe`; shells opened before the install need the full path.
+- **Claude Haiku 5.5 thinks by default, and reasoning tokens count toward `maxTokens`.** With `maxTokens: 400` a prompt-injection test ran out of tokens before the JSON, and the Structured Output Parser failed ("Model output doesn't fit required format"). Set `reasoningEffort: 'low'` and `maxTokens: 1000` on the OpenRouter Chat Model for classification steps.
+- `test_workflow` pins every node with credentials, including the OpenRouter model. To test the real model, leave both the model node and the chain node out of `pinData`.
+- A webhook with header auth and `newCredential(...)` can get an unrelated existing `httpHeaderAuth` credential auto-assigned on creation. Check the response's `autoAssignedCredentials` and fix it before publishing.
+- Demo runs never change anything, so their `next_steps` say "In live mode: ..." instead of claiming a record was updated.

@@ -33,7 +33,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 GOOGLE_ID_RE = re.compile(r"\b1[A-Za-z0-9_-]{30,60}\b")
-SLACK_CHANNEL_RE = re.compile(r"\b[CG][A-Z0-9]{8,12}\b")
+# Slack channel ids (C... or G..., upper case with at least one digit), wherever they appear,
+# e.g. in a Config node as well as in the Slack node's own channel field.
+SLACK_CHANNEL_RE = re.compile(r"\b[CG](?=[A-Z0-9]*\d)[A-Z0-9]{8,12}\b")
 SECRET_PATTERNS = {
     "API key (sk-...)": re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
     "Slack token": re.compile(r"\bxox[abposr]-[A-Za-z0-9-]{10,}"),
@@ -97,8 +99,7 @@ def scrub(obj, instance_host: str | None, key: str = ""):
     if isinstance(obj, str):
         out = scrub_string(obj, instance_host)
         out = GOOGLE_ID_RE.sub("REPLACE_WITH_YOUR_ID", out)
-        if key in {"channel", "channelId"}:
-            out = SLACK_CHANNEL_RE.sub("REPLACE_WITH_YOUR_CHANNEL_ID", out)
+        out = SLACK_CHANNEL_RE.sub("REPLACE_WITH_YOUR_CHANNEL_ID", out)
         return out
     return obj
 

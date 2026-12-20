@@ -1,0 +1,234 @@
+{
+  "name": "FlowPilot – Error Handler",
+  "description": "Shared error workflow for all seven FlowPilot automations: logs every failure to the Error Log tab and emails an alert with a link to the failed execution.",
+  "active": false,
+  "isArchived": false,
+  "versionCounter": 1,
+  "sourceWorkflowId": null,
+  "nodes": [
+    {
+      "id": "c6f7b830-427d-4d04-b4fe-4d579ab14af9",
+      "name": "Any FlowPilot Workflow Failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a43f2c75-4a7f-4511-87b4-05f6257b0c8f",
+      "name": "Shape Error Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ts",
+              "name": "timestamp",
+              "value": "={{ $now.setZone(\"Europe/Warsaw\").toFormat(\"yyyy-MM-dd HH:mm:ss\") }}",
+              "type": "string"
+            },
+            {
+              "id": "wf",
+              "name": "workflow",
+              "value": "={{ $json.workflow?.name ?? \"unknown workflow\" }}",
+              "type": "string"
+            },
+            {
+              "id": "node",
+              "name": "failed_node",
+              "value": "={{ $json.execution?.lastNodeExecuted ?? $json.trigger?.error?.node?.name ?? \"trigger\" }}",
+              "type": "string"
+            },
+            {
+              "id": "msg",
+              "name": "error_message",
+              "value": "={{ ($json.execution?.error?.message ?? $json.trigger?.error?.message ?? \"No error message\").slice(0, 500) }}",
+              "type": "string"
+            },
+            {
+              "id": "eid",
+              "name": "execution_id",
+              "value": "={{ $json.execution?.id ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "url",
+              "name": "execution_url",
+              "value": "={{ $json.execution?.url ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "84858052-cc3c-4260-bba5-ded9f4d7349f",
+      "name": "Log to Error Log Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "authentication": "oAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Error Log",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failed_node",
+              "displayName": "failed_node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c43220e6-f0b8-4101-9380-d31e3f7ffa7f",
+      "name": "Email Alert to Admin",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "user@example.com",
+        "subject": "=FlowPilot alert: {{ $json.workflow }} failed at {{ $json.failed_node }}",
+        "emailType": "html",
+        "message": "=<p><b>{{ $json.workflow }}</b> failed at node <b>{{ $json.failed_node }}</b> ({{ $json.timestamp }}).</p><p>Error: {{ $json.error_message }}</p><p><a href=\"{{ $json.execution_url }}\">Open the execution in n8n</a></p><p>The failure is also logged in the Error Log tab of FlowPilot Demo Data.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Any FlowPilot Workflow Failed": {
+      "main": [
+        [
+          {
+            "node": "Shape Error Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Error Record": {
+      "main": [
+        [
+          {
+            "node": "Log to Error Log Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Alert to Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "timezone": "Europe/Warsaw",
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "tags": [],
+  "parentFolder": {
+    "id": "6OffRQ3wrQt0xoNq",
+    "name": "FlowPilot",
+    "parentFolderId": null,
+    "createdAt": "2026-12-20T13:02:41.537Z",
+    "updatedAt": "2026-12-20T13:02:41.537Z"
+  }
+}
