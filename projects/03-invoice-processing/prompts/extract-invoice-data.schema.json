@@ -1,0 +1,104 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "is_invoice": {
+      "type": "boolean",
+      "description": "True only for a VAT invoice or a corrective invoice. False for delivery notes, orders, quotes, receipts, reminders and other documents."
+    },
+    "invoice_number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "supplier": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Seller (Sprzedawca) company name"
+    },
+    "supplier_nip": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Seller tax ID (NIP) exactly as printed"
+    },
+    "buyer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "invoice_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Issue date (Data wystawienia), YYYY-MM-DD"
+    },
+    "due_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Payment due date (Termin płatności), YYYY-MM-DD"
+    },
+    "net_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Total net as printed"
+    },
+    "vat_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "VAT rate in percent, e.g. 23. Null if the invoice has more than one rate."
+    },
+    "vat_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Total VAT as printed"
+    },
+    "gross_amount": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Total gross (Do zapłaty / Brutto) as printed"
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO code, e.g. PLN"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Anything unclear or unreadable, or empty"
+    }
+  },
+  "required": [
+    "is_invoice",
+    "invoice_number",
+    "supplier",
+    "supplier_nip",
+    "buyer",
+    "invoice_date",
+    "due_date",
+    "net_amount",
+    "vat_rate",
+    "vat_amount",
+    "gross_amount",
+    "currency",
+    "notes"
+  ]
+}

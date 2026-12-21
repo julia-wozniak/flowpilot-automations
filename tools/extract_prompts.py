@@ -8,6 +8,11 @@ Basic LLM Chain or Information Extractor node, writes:
     prompts/<node-slug>.md           model settings, system prompt, user prompt template
     prompts/<node-slug>.schema.json  the structured output schema, if the node has one
 
+It also handles a request built in a Code node and sent by an HTTP Request node
+(used when a file such as a PDF goes to the model). The Code node must define
+`const system = ...;` and `const schema = {...};` and put the request into
+`ai_request` with `response_format`. The prompt is named after the HTTP node.
+
 Run it after every export, so the prompts in the repository always match the workflow.
 """
 import json
@@ -26,6 +31,92 @@ def slug(name: str) -> str:
 def strip_expr(text: str) -> str:
     """n8n stores expressions with a leading '='."""
     return text[1:] if isinstance(text, str) and text.startswith('=') else (text or '')
+
+
+JS_TOKEN = re.compile(r"'((?:[^'\\]|\\.)*)'|([A-Za-z_$][\w$.]*)|(\s+|[^'\w$\s])")
+
+
+def js_string(raw: str) -> str:
+    return re.sub(r"\\(.)", r"\1", raw)
+
+
+def js_concat_to_text(expr: str) -> str:
+    """'a ' + meta.client + ' b' -> 'a {client} b'. Only string literals and names."""
+    out = []
+    for lit, name, _ in JS_TOKEN.findall(expr):
+        if lit or (not name and _ == ''):
+            out.append(js_string(lit))
+        elif name:
+            out.append('{' + name.split('.')[-1] + '}')
+    return ''.join(out)
+
+
+def js_object_to_json(src: str):
+    """Convert a plain JS object literal (single-quoted strings, bare keys) to Python data."""
+    parts = []
+    for lit, name, other in JS_TOKEN.findall(src):
+        if lit or (name == '' and other == ''):
+            parts.append(json.dumps(js_string(lit), ensure_ascii=False))
+        elif name:
+            parts.append(name if name in ('true', 'false', 'null') or name[0].isdigit() else json.dumps(name))
+        else:
+            parts.append(other)
+    text = ''.join(parts)
+    text = re.sub(r',\s*([}\]])', r'\1', text)
+    return json.loads(text)
+
+
+def balanced(src: str, start: int) -> str:
+    """Return the {...} block that starts at src[start] == '{'."""
+    depth, i, in_str = 0, start, False
+    while i < len(src):
+        c = src[i]
+        if in_str:
+            if c == '\\':
+                i += 1
+            elif c == "'":
+                in_str = False
+        elif c == "'":
+            in_str = True
+        elif c == '{':
+            depth += 1
+        elif c == '}':
+            depth -= 1
+            if depth == 0:
+                return src[start:i + 1]
+        i += 1
+    raise ValueError('unbalanced braces')
+
+
+def code_built_prompts(wf: dict, nodes: dict, config_model: str, out_dir: Path) -> list[str]:
+    written = []
+    for node in wf['nodes']:
+        code = node.get('parameters', {}).get('jsCode', '')
+        if not node['type'].endswith('.code') or 'response_format' not in code or 'const system' not in code:
+            continue
+        targets = [l['node'] for g in wf.get('connections', {}).get(node['name'], {}).get('main', []) for l in g]
+        sender = targets[0] if targets else node['name']
+        name = slug(sender)
+        system = js_concat_to_text(re.search(r'const system = (.*?);\n', code, re.S).group(1))
+        user = re.search(r"type: 'text', text: (.*?) \}", code, re.S)
+        user_text = js_concat_to_text(user.group(1)) if user else ''
+        settings = {k: v for k, v in re.findall(r'\b(temperature|max_tokens): ([\d.]+)', code)}
+        engine = re.search(r"engine: '(\w+)'", code)
+        lines = [f'# {sender}', '',
+                 f"Node type: `httpRequest` to the OpenRouter chat completions API. The request is built in the Code node `{node['name']}`.",
+                 f"Model: `{config_model}` (set in the Config node, field `ai_model`)" if config_model else '',
+                 'Settings: ' + ', '.join(f'`{k}: {v}`' for k, v in settings.items()) if settings else '',
+                 'Input: the PDF, sent as a file (`type: file`, base64 data URL)' + (f", OpenRouter `file-parser` plugin with engine `{engine.group(1)}`" if engine else ''),
+                 f'Output: JSON, enforced with `response_format: json_schema` (strict), schema in [`{name}.schema.json`]({name}.schema.json)',
+                 '', '## System prompt', '', '`{...}` parts are filled in from the workflow data at run time.', '',
+                 '```text', system.strip(), '```', '', '## User message', '', '```text', user_text.strip(), '[PDF file]', '```', '']
+        (out_dir / f'{name}.md').write_text('\n'.join(l for l in lines if l is not None), encoding='utf-8')
+        written.append(f'{name}.md')
+        m = re.search(r'const schema = ', code)
+        schema = js_object_to_json(balanced(code, code.index('{', m.end() - 1)))
+        (out_dir / f'{name}.schema.json').write_text(json.dumps(schema, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        written.append(f'{name}.schema.json')
+    return written
 
 
 def main() -> None:
@@ -98,6 +189,7 @@ def main() -> None:
             (out_dir / f'{name}.schema.json').write_text(json.dumps(parsed, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
             written.append(f'{name}.schema.json')
 
+    written += code_built_prompts(wf, nodes, config_model, out_dir)
     print(f"OK: {out_dir} ({', '.join(written) or 'no LLM nodes found'})")
 
 

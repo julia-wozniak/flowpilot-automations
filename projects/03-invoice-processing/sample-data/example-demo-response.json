@@ -1,0 +1,74 @@
+{
+  "request": {
+    "sample": "sample-wrong-total"
+  },
+  "response": {
+    "ok": true,
+    "file": "sample-wrong-total.pdf",
+    "status": "Needs review",
+    "invoice": {
+      "invoice_number": "FV/12/0442/2026",
+      "supplier": "Biuro Plus Hurtownia Sp. z o.o.",
+      "supplier_nip": "6762300519",
+      "invoice_date": "2026-12-03",
+      "due_date": "2026-12-17",
+      "net_amount": 1850,
+      "vat_rate": 23,
+      "vat_amount": 425.5,
+      "gross_amount": 2257.5,
+      "currency": "PLN"
+    },
+    "checks": [
+      {
+        "check": "Document is an invoice",
+        "pass": true,
+        "detail": "yes"
+      },
+      {
+        "check": "Required fields present",
+        "pass": true,
+        "detail": "all 10 present"
+      },
+      {
+        "check": "Due date on or after invoice date",
+        "pass": true,
+        "detail": "2026-12-03 → 2026-12-17"
+      },
+      {
+        "check": "gross = net + VAT",
+        "pass": false,
+        "detail": "gross ≠ net + VAT (difference 18.00): 1850.00 + 425.50 = 2275.50, invoice says 2257.50"
+      },
+      {
+        "check": "VAT = net × rate",
+        "pass": true,
+        "detail": "1850.00 × 23% = 425.50"
+      },
+      {
+        "check": "VAT rate allowed",
+        "pass": true,
+        "detail": "23%"
+      },
+      {
+        "check": "Supplier NIP valid",
+        "pass": true,
+        "detail": "6762300519"
+      },
+      {
+        "check": "Currency allowed",
+        "pass": true,
+        "detail": "PLN"
+      }
+    ],
+    "errors": [
+      "gross ≠ net + VAT (difference 18.00): 1850.00 + 425.50 = 2275.50, invoice says 2257.50"
+    ],
+    "ai_notes": "Totals copied as printed. Printed VAT (425,50) does not equal 23% of printed net (1 850,00), which would be 425,50 - checked values are consistent with printed gross; line items sum to 1 850,00.",
+    "next_steps": [
+      "In live mode: the invoice is added to the register with status Needs review",
+      "In live mode: accounts payable gets an email with the list of problems",
+      "Duplicate check runs in live mode only (number + supplier NIP against the register)."
+    ]
+  },
+  "note": "Real response from execution 2949 on 2026-12-21 (Claude Sonnet 5.5 via OpenRouter, cost about 0.009 USD)."
+}

@@ -1,0 +1,99 @@
+{
+  "how_to_use": "POST each 'input' as JSON to the demo webhook /webhook/flowpilot-demo-03 with header X-FlowPilot-Secret, or pin it on the 'Portfolio Demo Request' node. The PDFs are in pdfs/ (regenerate them with tools/generate_invoice_samples.py) and must be uploaded to your Samples folder, with their file IDs set in the 'Pick Sample' node. For the live path, drop the PDF into the Invoices Inbox folder. Compare the result with 'expected'.",
+  "cases": [
+    {
+      "id": 1,
+      "name": "Correct invoice",
+      "input": {
+        "sample": "sample-valid"
+      },
+      "expected": {
+        "status": "Valid",
+        "invoice_number": "FV/2026/12/014",
+        "supplier_nip": "7274015584",
+        "net_amount": 2400,
+        "vat_rate": 23,
+        "vat_amount": 552,
+        "gross_amount": 2952,
+        "currency": "PLN",
+        "errors": []
+      }
+    },
+    {
+      "id": 2,
+      "name": "Wrong total",
+      "input": {
+        "sample": "sample-wrong-total"
+      },
+      "expected": {
+        "status": "Needs review",
+        "errors": [
+          "gross ≠ net + VAT (difference 18.00): 1850.00 + 425.50 = 2275.50, invoice says 2257.50"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "Image-only scan",
+      "input": {
+        "sample": "sample-scan"
+      },
+      "expected": {
+        "status": "Valid",
+        "invoice_number": "12/2026/CAT",
+        "supplier_nip": "7781402233",
+        "net_amount": 640,
+        "vat_rate": 8,
+        "vat_amount": 51.2,
+        "gross_amount": 691.2
+      }
+    },
+    {
+      "id": 4,
+      "name": "Same invoice twice (live only)",
+      "input": {
+        "live": "Drop sample-valid.pdf into the Invoices Inbox folder twice"
+      },
+      "expected": {
+        "first": {
+          "status": "Valid"
+        },
+        "second": {
+          "status": "Needs review",
+          "errors": [
+            "duplicate of row N (same number and supplier NIP)"
+          ],
+          "ap_email": true
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Not an invoice (delivery note)",
+      "input": {
+        "sample": "sample-not-invoice"
+      },
+      "expected": {
+        "status": "Needs review",
+        "errors": [
+          "The document does not look like an invoice.",
+          "Required fields missing: ..."
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "name": "Unknown sample name",
+      "input": {
+        "sample": "../../etc/passwd"
+      },
+      "expected": {
+        "http_status": 400,
+        "ok": false,
+        "errors": [
+          "Unknown sample. Use one of: sample-valid, sample-wrong-total, sample-scan, sample-not-invoice."
+        ]
+      }
+    }
+  ]
+}
