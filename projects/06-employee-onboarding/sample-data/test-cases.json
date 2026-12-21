@@ -1,0 +1,67 @@
+{
+  "how_to_use": "Start the workflow from 'Run With Sample Hire'. With an empty item the built-in sample hire (Ewa Malinowska) is used. To test another hire, pin 'Run With Sample Hire' with { \"body\": <Tally webhook body> }. Every node not pinned runs for real: Sheets, Drive, Calendar, Gmail, Slack and the model. Clear Ewa's row in the Employees tab before rerunning case 1, or the duplicate check stops it.",
+  "cases": [
+    {
+      "id": 1,
+      "name": "Valid new hire (built-in sample)",
+      "input": {},
+      "expected": {
+        "meeting_days": "2027-01-04 (start), 2027-01-05 (next working day), 2027-01-11 (5th working day: 6 January is a public holiday, weekend skipped)",
+        "drive": "folder 'Ewa Malinowska – onboarding (2027-01-04)' with the welcome pack copy and the checklist .txt",
+        "calendar": "3 events, attendees invited but no invitations sent (sendUpdates none)",
+        "gmail": "draft to ewa.malinowska@example.com, greeting not repeated, no numbers in the AI paragraph",
+        "slack": "note for the manager with schedule, checklist and folder link",
+        "sheet": "row with meetings_created 3, welcome_draft_created TRUE, onboarding_status Ready",
+        "hr_email": "none"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Same form sent again",
+      "input": {},
+      "precondition": "Case 1 has just run, so Ewa is in the Employees tab",
+      "expected": {
+        "branch": "New Employee? false",
+        "created": "nothing",
+        "hr_email": "New hire form sent twice: Ewa Malinowska, with the existing employee_id"
+      }
+    },
+    {
+      "id": 3,
+      "name": "Invalid form: bad email and start date in the past",
+      "input": {
+        "body": {
+          "eventType": "FORM_RESPONSE",
+          "data": {
+            "fields": [
+              { "label": "Employee name", "type": "INPUT_TEXT", "value": "Marek Zieliński" },
+              { "label": "Email", "type": "INPUT_EMAIL", "value": "marek.zielinski@example" },
+              { "label": "Department", "type": "DROPDOWN", "value": ["d3"], "options": [{ "id": "d1", "text": "Marketing" }, { "id": "d2", "text": "Sales" }, { "id": "d3", "text": "Engineering" }, { "id": "d4", "text": "Finance" }, { "id": "d5", "text": "Other" }] },
+              { "label": "Position", "type": "INPUT_TEXT", "value": "Automation Engineer" },
+              { "label": "Manager", "type": "INPUT_TEXT", "value": "Piotr Lewandowski" },
+              { "label": "Manager email", "type": "INPUT_EMAIL", "value": "piotr.lewandowski@example.com" },
+              { "label": "Start date", "type": "INPUT_DATE", "value": "2026-12-01" }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "branch": "Valid Hire? false",
+        "errors": ["Employee email is not valid: marek.zielinski@example", "Start date 2026-12-01 is not in the future"],
+        "created": "nothing, the Employees sheet is not read",
+        "hr_email": "New hire form not processed: Marek Zieliński"
+      }
+    },
+    {
+      "id": 4,
+      "name": "A step fails (seen for real: Calendar credential expired)",
+      "input": {},
+      "expected": {
+        "run": "does not stop; the Calendar nodes return an error item (onError continue)",
+        "sheet": "meetings_created 0, onboarding_status In progress",
+        "slack": "ends with ':warning: Not done automatically: day 1 meeting, day 2 HR session, day 5 buddy check-in. HR has been told.'",
+        "hr_email": "Onboarding of Ewa Malinowska needs a hand"
+      }
+    }
+  ]
+}

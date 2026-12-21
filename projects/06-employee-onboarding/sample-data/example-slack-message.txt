@@ -1,0 +1,22 @@
+:wave: *New hire: Ewa Malinowska*, Content Marketing Specialist (Marketing), starts *2027-01-04*
+Manager: Piotr Lewandowski · Buddy: Kasia Nowak
+
+*First week* (in the calendar):
+• Mon 4 Jan, 09:30 – welcome with Piotr Lewandowski
+• Tue 5 Jan, 10:00 – HR session
+• Mon 11 Jan, 14:00 – buddy check-in with Kasia Nowak
+
+*Checklist for a person* (nothing is granted automatically):
+- Order laptop and set up the company Google account
+- Add to Slack and to the #general and #announcements channels
+- Share the employee handbook and the security policy
+- HR: contract, bank details and benefits forms before day 2
+- Request access: HubSpot (Marketing seat), Canva team, Google Analytics (read only)
+- Add to Slack channels #marketing and #content
+- Share the brand guidelines and the content calendar
+
+Folder: <https://drive.google.com/drive/folders/EXAMPLE_FOLDER_ID>
+Welcome email: draft waiting in Gmail, please check and send
+
+---- When a step fails (test with the Calendar credential expired), the message ends with:
+:warning: Not done automatically: day 1 meeting, day 2 HR session, day 5 buddy check-in. HR has been told.

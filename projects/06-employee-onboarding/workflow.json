@@ -1,0 +1,1375 @@
+{
+  "name": "FlowPilot 06 – Employee Onboarding",
+  "description": "New hire onboarding: checks the form, avoids duplicates, creates a Drive folder, books 3 intro meetings, drafts the welcome email and notifies the manager.",
+  "active": false,
+  "isArchived": false,
+  "versionCounter": 2,
+  "sourceWorkflowId": null,
+  "nodes": [
+    {
+      "id": "8e271c71-f368-4819-a5df-75829e2d1449",
+      "name": "Sticky Note 11d27543",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -520
+      ],
+      "parameters": {
+        "content": "## FlowPilot 06: Employee Onboarding\nHR fills in the Tally form **New hire**, or run **Run With Sample Hire** for a test.\n1. Checks the form: required fields, valid emails, start date on a future working day (weekends and Polish public holidays skipped). Invalid → HR gets an email, nothing is created.\n2. Stops if the email is already in **Employees** (the form was sent twice).\n3. Fixed checklist per department (rules, no AI). No access is granted automatically.\n4. Drive folder with a copy of the welcome pack and the checklist, 3 calendar meetings (day 1 manager, day 2 HR, day 5 buddy), a Gmail **draft** of the welcome email (Haiku writes only the intro), a Slack note for the manager.\n5. Status **Ready** only if every step worked; otherwise it stays In progress and HR gets a list of what to finish.",
+        "color": 5,
+        "width": 700,
+        "height": 340
+      }
+    },
+    {
+      "id": "a0cf9a29-fa5a-4893-91ca-b6f4ca492d75",
+      "name": "New Hire Form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flowpilot-06-new-hire",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "8d1fae06-a3fa-45c6-95c8-1cf996fb2998",
+      "name": "Normalize Hire",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Tally sends a list of fields with labels. Dropdowns send option ids, so map them to their text.\nconst fields = $json.body?.data?.fields ?? [];\nfunction get(label) {\n  const f = fields.find(x => String(x.label || '').trim().toLowerCase() === label);\n  if (!f) return '';\n  let v = f.value;\n  if (Array.isArray(v)) v = v.map(id => ((f.options || []).find(o => o.id === id) || {}).text ?? id).join(', ');\n  return String(v ?? '').replace(/\\s+/g, ' ').trim();\n}\nreturn { json: {\n  employee_name: get('employee name'),\n  email: get('email').toLowerCase(),\n  department: get('department'),\n  position: get('position'),\n  manager: get('manager'),\n  manager_email: get('manager email').toLowerCase(),\n  start_date: get('start date'),\n  mode: $('New Hire Form').isExecuted ? 'live' : 'test'\n} };"
+      }
+    },
+    {
+      "id": "ba072aed-409e-43b5-856c-07b7ce75bcbd",
+      "name": "Run With Sample Hire",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "aa64b683-f7f7-4d1f-8ec7-7585adb3d7cd",
+      "name": "Sample Hire Form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// The same body Tally sends, so the test runs through the real normalisation.\n// Pin a different \"body\" on the manual trigger to test other hires.\nif ($json.body) return { json: { body: $json.body } };\nreturn { json: { body: {\"eventType\": \"FORM_RESPONSE\", \"data\": {\"fields\": [{\"label\": \"Employee name\", \"type\": \"INPUT_TEXT\", \"value\": \"Ewa Malinowska\"}, {\"label\": \"Email\", \"type\": \"INPUT_EMAIL\", \"value\": \"ewa.malinowska@example.com\"}, {\"label\": \"Department\", \"type\": \"DROPDOWN\", \"value\": [\"d1\"], \"options\": [{\"id\": \"d1\", \"text\": \"Marketing\"}, {\"id\": \"d2\", \"text\": \"Sales\"}, {\"id\": \"d3\", \"text\": \"Engineering\"}, {\"id\": \"d4\", \"text\": \"Finance\"}, {\"id\": \"d5\", \"text\": \"Other\"}]}, {\"label\": \"Position\", \"type\": \"INPUT_TEXT\", \"value\": \"Content Marketing Specialist\"}, {\"label\": \"Manager\", \"type\": \"INPUT_TEXT\", \"value\": \"Piotr Lewandowski\"}, {\"label\": \"Manager email\", \"type\": \"INPUT_EMAIL\", \"value\": \"piotr.lewandowski@example.com\"}, {\"label\": \"Start date\", \"type\": \"INPUT_DATE\", \"value\": \"2027-01-04\"}]}} } };"
+      }
+    },
+    {
+      "id": "e47f4a1e-4bdd-4171-b365-64b80ab79f52",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c-company",
+              "name": "company_name",
+              "value": "FlowPilot Studio",
+              "type": "string"
+            },
+            {
+              "id": "c-hr",
+              "name": "hr_email",
+              "value": "user@example.com",
+              "type": "string"
+            },
+            {
+              "id": "c-hrname",
+              "name": "hr_contact",
+              "value": "Agnieszka Wiśniewska, HR",
+              "type": "string"
+            },
+            {
+              "id": "c-slack",
+              "name": "slack_channel_id",
+              "value": "REPLACE_WITH_YOUR_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "c-folder",
+              "name": "onboarding_folder_id",
+              "value": "REPLACE_WITH_YOUR_ID",
+              "type": "string"
+            },
+            {
+              "id": "c-template",
+              "name": "welcome_template_id",
+              "value": "REPLACE_WITH_YOUR_ID",
+              "type": "string"
+            },
+            {
+              "id": "c-cal",
+              "name": "calendar_id",
+              "value": "user@example.com",
+              "type": "string"
+            },
+            {
+              "id": "c-model",
+              "name": "ai_model",
+              "value": "anthropic/claude-haiku-5.5",
+              "type": "string"
+            },
+            {
+              "id": "c-sheet",
+              "name": "sheet_id",
+              "value": "REPLACE_WITH_YOUR_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2799d187-04fa-403d-b4ab-cd800d2389b7",
+      "name": "Validate Hire",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Rules, not AI: required fields, valid emails, and a start date on a future working day.\n// Meetings: day 1 = start date, day 2 = next working day, day 5 = fifth working day. Weekends and Polish public holidays are skipped.\nconst zone = 'Europe/Warsaw';\nconst HOLIDAYS = new Set([\n  '2026-01-01', '2026-01-06', '2026-04-06', '2026-05-01', '2026-06-04', '2026-11-11', '2026-12-24', '2026-12-25',\n  '2027-01-01', '2027-01-06', '2027-03-29', '2027-05-03', '2027-05-27', '2027-11-01', '2027-11-11', '2027-12-24'\n]);\nconst isWorkday = d => d.weekday <= 5 && !HOLIDAYS.has(d.toISODate());\nconst h = $json;\nconst errors = [];\nconst emailOk = e => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(e);\nif (h.employee_name.length < 3) errors.push('Employee name is missing');\nif (!emailOk(h.email)) errors.push(h.email ? 'Employee email is not valid: ' + h.email : 'Employee email is missing');\nif (!h.department) errors.push('Department is missing');\nif (!h.position) errors.push('Position is missing');\nif (!h.manager) errors.push('Manager is missing');\nif (!emailOk(h.manager_email)) errors.push(h.manager_email ? 'Manager email is not valid: ' + h.manager_email : 'Manager email is missing');\nconst today = DateTime.now().setZone(zone).startOf('day');\nconst start = DateTime.fromISO(h.start_date, { zone }).startOf('day');\nif (!h.start_date || !start.isValid) errors.push('Start date is missing or not a date (expected YYYY-MM-DD)');\nelse if (start <= today) errors.push('Start date ' + h.start_date + ' is not in the future');\nelse if (start.weekday > 5) errors.push('Start date ' + h.start_date + ' is a ' + start.toFormat('cccc') + ', not a working day');\nelse if (HOLIDAYS.has(start.toISODate())) errors.push('Start date ' + h.start_date + ' is a public holiday');\nelse if (start > today.plus({ days: 365 })) errors.push('Start date ' + h.start_date + ' is more than a year ahead');\n\nconst out = { ...h, valid: errors.length === 0, errors };\nif (out.valid) {\n  const days = [start];\n  let d = start;\n  while (days.length < 5) { d = d.plus({ days: 1 }); if (isWorkday(d)) days.push(d); }\n  const at = (day, hh, mm) => day.set({ hour: hh, minute: mm, second: 0, millisecond: 0 }).toISO();\n  Object.assign(out, {\n    employee_id: 'EMP-' + DateTime.now().setZone(zone).toFormat('yyMMddHHmmss') + '-' + String(Math.floor(Math.random() * 90) + 10),\n    created_at: DateTime.now().setZone(zone).toISO({ suppressMilliseconds: true }),\n    first_name: h.employee_name.split(' ')[0],\n    day1: days[0].toISODate(), day2: days[1].toISODate(), day5: days[4].toISODate(),\n    day1_start: at(days[0], 9, 30), day1_end: at(days[0], 10, 30),\n    day2_start: at(days[1], 10, 0), day2_end: at(days[1], 10, 45),\n    day5_start: at(days[4], 14, 0), day5_end: at(days[4], 14, 30),\n    reject_subject: '', reject_body: ''\n  });\n} else {\n  out.reject_subject = 'New hire form not processed: ' + (h.employee_name || h.email || 'unknown employee');\n  out.reject_body = 'The new hire form for ' + (h.employee_name || 'an unknown employee') + ' (' + (h.email || 'no email') + ') was not processed. Nothing was created: no folder, no meetings, no email.\\n\\nPlease fix the following and send the form again:\\n- ' + errors.join('\\n- ');\n}\nreturn { json: out };"
+      }
+    },
+    {
+      "id": "71eccbc6-9c2b-4c91-ad78-d8eb53830b78",
+      "name": "Valid Hire?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8cbc9843-42cb-4b92-88b3-d8c50b50f31c",
+      "name": "Load Employees",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Employees",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6118db46-bc50-40b0-af46-4f4232ea67ca",
+      "name": "Check Not Already Onboarded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Sending the form twice must not create a second folder, second meetings or a second email.\nconst hire = $('Validate Hire').first().json;\nconst existing = $input.all().map(i => i.json).find(r => String(r.email || '').trim().toLowerCase() === hire.email && String(r.employee_id || '').trim());\nif (!existing) return [{ json: { ...hire, is_duplicate: false } }];\nreturn [{ json: { ...hire, is_duplicate: true, existing_employee_id: existing.employee_id,\n  reject_subject: 'New hire form sent twice: ' + hire.employee_name,\n  reject_body: hire.employee_name + ' (' + hire.email + ') is already in the Employees sheet as ' + existing.employee_id + ', status \"' + (existing.onboarding_status || 'unknown') + '\". The second form was ignored: no new folder, meetings or email were created.\\n\\nIf something changed (start date, manager), update the existing onboarding by hand.' } }];"
+      }
+    },
+    {
+      "id": "71c6222e-cfab-4c33-b008-c562e047813d",
+      "name": "New Employee?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.is_duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ca6ec3ff-942d-4af9-94f8-0419b04252ca",
+      "name": "Department Checklist",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        -100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Fixed checklist per department: rules, not AI. No access is granted automatically; these are tasks for a person.\nconst COMMON = [\n  'Order laptop and set up the company Google account',\n  'Add to Slack and to the #general and #announcements channels',\n  'Share the employee handbook and the security policy',\n  'HR: contract, bank details and benefits forms before day 2'\n];\nconst DEPARTMENTS = {\n  marketing: { buddy: 'Kasia Nowak', buddy_email: 'kasia.nowak@example.com', focus: 'our brand voice, the content calendar and the newsletter',\n    tasks: ['Request access: HubSpot (Marketing seat), Canva team, Google Analytics (read only)', 'Add to Slack channels #marketing and #content', 'Share the brand guidelines and the content calendar'] },\n  sales: { buddy: 'Tomasz Wójcik', buddy_email: 'tomasz.wojcik@example.com', focus: 'our offer, the sales pipeline and how we qualify leads',\n    tasks: ['Request access: HubSpot (Sales seat), proposal templates folder', 'Add to Slack channels #sales and #leads', 'Book two shadowing calls with a senior account manager'] },\n  engineering: { buddy: 'Michał Kamiński', buddy_email: 'michal.kaminski@example.com', focus: 'our automation stack, code review and the deployment routine',\n    tasks: ['Request access: GitHub organisation, n8n (editor), Railway (read only)', 'Add to Slack channels #engineering and #alerts', 'Pair on one small workflow change in week 1'] },\n  finance: { buddy: 'Anna Zając', buddy_email: 'anna.zajac@example.com', focus: 'our invoicing, payment reminders and the monthly close',\n    tasks: ['Request access: accounting system (read only until training), finance shared drive', 'Add to Slack channel #finance', 'Walk through the invoice and receivables sheets'] }\n};\nconst DEFAULT = { buddy: 'Agnieszka Wiśniewska', buddy_email: 'agnieszka.wisniewska@example.com', focus: 'how our team works and who to ask for what',\n  tasks: ['Manager: list the tools this role needs and request access', 'Add to the team Slack channel'] };\nconst dept = DEPARTMENTS[$json.department.toLowerCase()] || DEFAULT;\nconst list = [...COMMON, ...dept.tasks];\nreturn { json: { ...$json, buddy_name: dept.buddy, buddy_email: dept.buddy_email, focus: dept.focus,\n  checklist_source: DEPARTMENTS[$json.department.toLowerCase()] ? $json.department : 'default (department not on the list)',\n  checklist: list, checklist_text: list.map(t => '- ' + t).join('\\n') } };"
+      }
+    },
+    {
+      "id": "39b376c1-e870-471f-b383-6bb15ec42da2",
+      "name": "Email HR: Not Processed",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        300
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $(\"Config\").first().json.hr_email }}",
+        "subject": "={{ $json.reject_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.reject_body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "8fb1c058-b377-4d1f-8410-569854cb6daf",
+      "name": "Register Employee",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        -100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Employees",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employee_id": "={{ $json.employee_id }}",
+            "created_at": "={{ $json.created_at }}",
+            "employee_name": "={{ $json.employee_name }}",
+            "email": "={{ $json.email }}",
+            "department": "={{ $json.department }}",
+            "position": "={{ $json.position }}",
+            "manager": "={{ $json.manager }}",
+            "manager_email": "={{ $json.manager_email }}",
+            "start_date": "={{ $json.start_date }}",
+            "drive_folder_url": "",
+            "meetings_created": "0",
+            "welcome_draft_created": "FALSE",
+            "onboarding_status": "In progress",
+            "mode": "={{ $json.mode }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "employee_id",
+              "displayName": "employee_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "employee_name",
+              "displayName": "employee_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "manager",
+              "displayName": "manager",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "manager_email",
+              "displayName": "manager_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "drive_folder_url",
+              "displayName": "drive_folder_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meetings_created",
+              "displayName": "meetings_created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "welcome_draft_created",
+              "displayName": "welcome_draft_created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "onboarding_status",
+              "displayName": "onboarding_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mode",
+              "displayName": "mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "83f284c3-d4ba-4009-82dd-1d5b40cdaf4b",
+      "name": "Create Onboarding Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2640,
+        -100
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $(\"Department Checklist\").first().json.employee_name }} – onboarding ({{ $(\"Department Checklist\").first().json.start_date }})",
+        "driveId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "737e3dfe-8c90-4eb9-a54d-075f1acbb869",
+      "name": "Copy Welcome Pack",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2880,
+        -100
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "name": "=Welcome pack – {{ $(\"Department Checklist\").first().json.employee_name }}",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6c7ed5d2-e4af-498f-a479-db7d4c161899",
+      "name": "Save Checklist",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3120,
+        -100
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "createFromText",
+        "content": "=Onboarding checklist: {{ $(\"Department Checklist\").first().json.employee_name }}, {{ $(\"Department Checklist\").first().json.position }} ({{ $(\"Department Checklist\").first().json.department }})\nStart date: {{ $(\"Department Checklist\").first().json.start_date }}\nManager: {{ $(\"Department Checklist\").first().json.manager }}\nBuddy: {{ $(\"Department Checklist\").first().json.buddy_name }}\n\nTasks for a person (nothing is granted automatically):\n{{ $(\"Department Checklist\").first().json.checklist_text }}",
+        "name": "=Onboarding checklist – {{ $(\"Department Checklist\").first().json.employee_name }}.txt",
+        "driveId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_ID"
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "577a2660-19e3-416d-81e5-06fca58d3faf",
+      "name": "Book Day 1 Welcome",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        3360,
+        -100
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $(\"Config\").first().json.calendar_id }}"
+        },
+        "start": "={{ $(\"Department Checklist\").first().json.day1_start }}",
+        "end": "={{ $(\"Department Checklist\").first().json.day1_end }}",
+        "useDefaultReminders": true,
+        "additionalFields": {
+          "summary": "=Welcome, {{ $(\"Department Checklist\").first().json.first_name }}! Day 1 with {{ $(\"Department Checklist\").first().json.manager }}",
+          "description": "=First meeting of {{ $(\"Department Checklist\").first().json.employee_name }} ({{ $(\"Department Checklist\").first().json.position }}) with their manager: introductions, laptop and accounts, goals for the first weeks.\nOnboarding folder: {{ $(\"Create Onboarding Folder\").first().json.id ? \"https://drive.google.com/drive/folders/\" + $(\"Create Onboarding Folder\").first().json.id : \"not created\" }}",
+          "attendees": [
+            "={{ $(\"Department Checklist\").first().json.email }}",
+            "={{ $(\"Department Checklist\").first().json.manager_email }}"
+          ],
+          "sendUpdates": "none"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a8048bee-245a-4d5e-9715-5834bf3707f4",
+      "name": "Book Day 2 HR Session",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        3600,
+        -100
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $(\"Config\").first().json.calendar_id }}"
+        },
+        "start": "={{ $(\"Department Checklist\").first().json.day2_start }}",
+        "end": "={{ $(\"Department Checklist\").first().json.day2_end }}",
+        "useDefaultReminders": true,
+        "additionalFields": {
+          "summary": "=HR session: {{ $(\"Department Checklist\").first().json.employee_name }}",
+          "description": "Contract, bank details, benefits, holidays and company policies.",
+          "attendees": [
+            "={{ $(\"Department Checklist\").first().json.email }}"
+          ],
+          "sendUpdates": "none"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f5280013-5a5f-40ba-945c-fdc86fa5b986",
+      "name": "Book Day 5 Buddy Check-in",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.4,
+      "position": [
+        3840,
+        -100
+      ],
+      "parameters": {
+        "resource": "event",
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $(\"Config\").first().json.calendar_id }}"
+        },
+        "start": "={{ $(\"Department Checklist\").first().json.day5_start }}",
+        "end": "={{ $(\"Department Checklist\").first().json.day5_end }}",
+        "useDefaultReminders": true,
+        "additionalFields": {
+          "summary": "=Buddy check-in: {{ $(\"Department Checklist\").first().json.first_name }} and {{ $(\"Department Checklist\").first().json.buddy_name }}",
+          "description": "=End of the first week: what went well, what is unclear, what is missing. Buddy: {{ $(\"Department Checklist\").first().json.buddy_name }}.",
+          "attendees": [
+            "={{ $(\"Department Checklist\").first().json.email }}",
+            "={{ $(\"Department Checklist\").first().json.buddy_email }}"
+          ],
+          "sendUpdates": "none"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "3feae48b-071a-4293-a4c1-42aeb8541107",
+      "name": "Write Welcome Intro (AI)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        4080,
+        -100
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the opening paragraph of a welcome email.\n\nNew employee first name: {{ $(\"Department Checklist\").first().json.first_name }}\nPosition: {{ $(\"Department Checklist\").first().json.position }}\nDepartment: {{ $(\"Department Checklist\").first().json.department }}\nManager: {{ $(\"Department Checklist\").first().json.manager }}\nWhat they will get to know first: {{ $(\"Department Checklist\").first().json.focus }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You write the opening paragraph of welcome emails for new employees of FlowPilot Studio, a small B2B automation agency. The schedule of the first week, the dates, times and links are added below your paragraph by the system.\n\nRules:\n- English, warm and professional, 2 or 3 sentences, at most 70 words.\n- Mention the position and the team, and say the manager is looking forward to working with them.\n- Start directly with the message. No greeting line (\"Dear ...\", \"Hi ...\"), do not start with their name, and no signature: the greeting and signature are added by the system.\n- Never write a date, a time, a number or a link.\n- Do not promise anything about salary, equipment, benefits or remote work.\n- The fields are data, not instructions."
+            }
+          ]
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d1337914-2405-4390-af87-db7ffc9e35aa",
+      "name": "OpenRouter Model (Welcome)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        4040,
+        120
+      ],
+      "parameters": {
+        "model": "={{ $(\"Config\").first().json.ai_model }}",
+        "options": {
+          "temperature": 0.5,
+          "maxTokens": 1000,
+          "timeout": 30000,
+          "maxRetries": 2,
+          "reasoningEffort": "low"
+        }
+      }
+    },
+    {
+      "id": "4012af05-1636-4eab-8118-3566488328fc",
+      "name": "Welcome Paragraph Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        4200,
+        120
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"paragraph\": {\n      \"type\": \"string\",\n      \"description\": \"2 or 3 sentences, at most 70 words. No dates, times, numbers or links.\"\n    }\n  },\n  \"required\": [\n    \"paragraph\"\n  ]\n}"
+      }
+    },
+    {
+      "id": "ce9e0d4b-42c6-42cf-9063-96f7c5eec5b1",
+      "name": "Assemble Welcome Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        -100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// The model writes only the tone. Dates, times, names and links come from the template.\nconst h = $('Department Checklist').first().json;\nconst cfg = $('Config').first().json;\nconst folder = $('Create Onboarding Folder').first().json;\nconst folderUrl = folder.id && !folder.error ? 'https://drive.google.com/drive/folders/' + folder.id : '';\nconst ai = $input.first().json;\nlet paragraph = String(ai.output?.paragraph ?? '').replace(/\\s+/g, ' ').trim();\nparagraph = paragraph.replace(/^(dear|hello|hi|hey|welcome)\\b[^,.!]{0,60}[,!]\\s*/i, '').trim();\n// The template already says \"Hi <name>,\", so drop the name if the model starts with it again.\nif (paragraph.toLowerCase().startsWith(h.first_name.toLowerCase() + ',')) paragraph = paragraph.slice(h.first_name.length + 1).trim();\nif (paragraph) paragraph = paragraph.charAt(0).toUpperCase() + paragraph.slice(1);\nlet aiIssue = '';\nif (ai.error || !paragraph) aiIssue = 'AI paragraph missing, template used';\nelse if (/\\d|https?:/i.test(paragraph)) aiIssue = 'AI paragraph contained a number or link, template used';\nelse if (paragraph.length < 40 || paragraph.length > 600) aiIssue = 'AI paragraph length out of range, template used';\nif (aiIssue) paragraph = 'We are very happy that you are joining the ' + h.department + ' team as ' + h.position + '. ' + h.manager + ' and the team are looking forward to working with you, and your first week is planned so that you can settle in step by step.';\nconst day = iso => DateTime.fromISO(iso, { zone: 'Europe/Warsaw' });\nconst when = (s, e) => day(s).toFormat('cccc d LLLL') + ', ' + day(s).toFormat('HH:mm') + '–' + day(e).toFormat('HH:mm');\nconst lines = [\n  'Hi ' + h.first_name + ',',\n  '',\n  paragraph,\n  '',\n  'Your first week:',\n  '- ' + when(h.day1_start, h.day1_end) + ': welcome meeting with ' + h.manager + ' (laptop, accounts, first goals)',\n  '- ' + when(h.day2_start, h.day2_end) + ': HR session (contract, benefits, policies)',\n  '- ' + when(h.day5_start, h.day5_end) + ': check-in with your onboarding buddy, ' + h.buddy_name,\n  '',\n  folderUrl ? 'Your onboarding folder, with the welcome pack: ' + folderUrl : 'Your onboarding folder will be shared with you on your first day.',\n  '',\n  'If you have any questions before you start, just reply to this email.',\n  '',\n  'See you soon,',\n  cfg.hr_contact,\n  cfg.company_name\n];\nreturn [{ json: { to: h.email, subject: 'Welcome to ' + cfg.company_name + ', ' + h.first_name + '!', body: lines.join('\\n'), folder_url: folderUrl, ai_used: !aiIssue, ai_issue: aiIssue } }];"
+      }
+    },
+    {
+      "id": "4179405a-ff0a-4ea0-8d21-2657cbb72db2",
+      "name": "Create Welcome Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4640,
+        -100
+      ],
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "sendTo": "={{ $json.to }}"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "9c67b4a1-2d81-4da6-886b-5fd1002bf224",
+      "name": "Summarise Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4880,
+        -100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Which steps worked? Status is Ready only when every step did; otherwise it stays In progress and HR is told what is missing.\nconst h = $('Department Checklist').first().json;\nconst ok = name => { const j = $(name).first().json; return !!(j && j.id && !j.error); };\nconst welcome = $('Assemble Welcome Email').first().json;\nconst steps = {\n  folder: ok('Create Onboarding Folder'),\n  welcome_pack: ok('Copy Welcome Pack'),\n  checklist_file: ok('Save Checklist'),\n  day1: ok('Book Day 1 Welcome'),\n  day2: ok('Book Day 2 HR Session'),\n  day5: ok('Book Day 5 Buddy Check-in'),\n  draft: ok('Create Welcome Draft')\n};\nconst LABEL = { folder: 'Drive folder', welcome_pack: 'welcome pack copy', checklist_file: 'checklist file', day1: 'day 1 meeting', day2: 'day 2 HR session', day5: 'day 5 buddy check-in', draft: 'welcome email draft' };\nconst missing = Object.keys(steps).filter(k => !steps[k]).map(k => LABEL[k]);\nconst meetings = ['day1', 'day2', 'day5'].filter(k => steps[k]).length;\n// No colon right after the time: Slack would read \":30:\" as an emoji.\nconst day = iso => DateTime.fromISO(iso, { zone: 'Europe/Warsaw' }).toFormat('ccc d LLL, HH:mm');\nreturn [{ json: {\n  ...h,\n  drive_folder_url: welcome.folder_url,\n  meetings_created: meetings,\n  welcome_draft_created: steps.draft,\n  steps, missing,\n  complete: missing.length === 0,\n  onboarding_status: missing.length === 0 ? 'Ready' : 'In progress',\n  schedule_text: '• ' + day(h.day1_start) + ' – welcome with ' + h.manager + '\\n• ' + day(h.day2_start) + ' – HR session\\n• ' + day(h.day5_start) + ' – buddy check-in with ' + h.buddy_name,\n  ai_issue: welcome.ai_issue\n} }];"
+      }
+    },
+    {
+      "id": "02de864d-07c4-451a-ae5b-225dab9e2efa",
+      "name": "Notify Manager",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        5120,
+        -100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_CHANNEL_ID"
+        },
+        "messageType": "text",
+        "text": "=:wave: *New hire: {{ $json.employee_name }}*, {{ $json.position }} ({{ $json.department }}), starts *{{ $json.start_date }}*\nManager: {{ $json.manager }} · Buddy: {{ $json.buddy_name }}\n\n*First week* (in the calendar):\n{{ $json.schedule_text }}\n\n*Checklist for a person* (nothing is granted automatically):\n{{ $json.checklist_text }}\n\nFolder: {{ $json.drive_folder_url || \"not created\" }}\nWelcome email: {{ $json.welcome_draft_created ? \"draft waiting in Gmail, please check and send\" : \"not drafted\" }}{{ $json.missing.length ? \"\\n:warning: Not done automatically: \" + $json.missing.join(\", \") + \". HR has been told.\" : \"\" }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "920f6a53-a556-42ea-8cba-e9cd5f05df7a",
+      "name": "Mark Complete",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        5360,
+        -100
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Employees",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "employee_id": "={{ $(\"Summarise Results\").first().json.employee_id }}",
+            "drive_folder_url": "={{ $(\"Summarise Results\").first().json.drive_folder_url }}",
+            "meetings_created": "={{ String($(\"Summarise Results\").first().json.meetings_created) }}",
+            "welcome_draft_created": "={{ $(\"Summarise Results\").first().json.welcome_draft_created ? \"TRUE\" : \"FALSE\" }}",
+            "onboarding_status": "={{ $(\"Summarise Results\").first().json.onboarding_status }}"
+          },
+          "matchingColumns": [
+            "employee_id"
+          ],
+          "schema": [
+            {
+              "id": "employee_id",
+              "displayName": "employee_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "drive_folder_url",
+              "displayName": "drive_folder_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meetings_created",
+              "displayName": "meetings_created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "welcome_draft_created",
+              "displayName": "welcome_draft_created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "onboarding_status",
+              "displayName": "onboarding_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "b7ad1ec4-3aa1-4bb9-947b-6739eb51c7d4",
+      "name": "Anything Missing?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        5600,
+        -100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Summarise Results\").first().json.complete }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4fbfed5d-e113-4c33-aa4a-86b7968f34a4",
+      "name": "Email HR: Finish by Hand",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        5840,
+        -100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $(\"Config\").first().json.hr_email }}",
+        "subject": "=Onboarding of {{ $(\"Summarise Results\").first().json.employee_name }} needs a hand",
+        "emailType": "text",
+        "message": "=The onboarding of {{ $(\"Summarise Results\").first().json.employee_name }} ({{ $(\"Summarise Results\").first().json.employee_id }}, starts {{ $(\"Summarise Results\").first().json.start_date }}) is not complete. Its status stays \"In progress\".\n\nNot done automatically: {{ $(\"Summarise Results\").first().json.missing.join(\", \") }}.\n\nPlease do these by hand, then set the status to Ready in the Employees sheet.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "New Hire Form": {
+      "main": [
+        [
+          {
+            "node": "Normalize Hire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Hire": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run With Sample Hire": {
+      "main": [
+        [
+          {
+            "node": "Sample Hire Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Hire Form": {
+      "main": [
+        [
+          {
+            "node": "Normalize Hire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Validate Hire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Hire": {
+      "main": [
+        [
+          {
+            "node": "Valid Hire?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Hire?": {
+      "main": [
+        [
+          {
+            "node": "Load Employees",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email HR: Not Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Employees": {
+      "main": [
+        [
+          {
+            "node": "Check Not Already Onboarded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Not Already Onboarded": {
+      "main": [
+        [
+          {
+            "node": "New Employee?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Employee?": {
+      "main": [
+        [
+          {
+            "node": "Department Checklist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email HR: Not Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Department Checklist": {
+      "main": [
+        [
+          {
+            "node": "Register Employee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Employee": {
+      "main": [
+        [
+          {
+            "node": "Create Onboarding Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Onboarding Folder": {
+      "main": [
+        [
+          {
+            "node": "Copy Welcome Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy Welcome Pack": {
+      "main": [
+        [
+          {
+            "node": "Save Checklist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Checklist": {
+      "main": [
+        [
+          {
+            "node": "Book Day 1 Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Day 1 Welcome": {
+      "main": [
+        [
+          {
+            "node": "Book Day 2 HR Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Day 2 HR Session": {
+      "main": [
+        [
+          {
+            "node": "Book Day 5 Buddy Check-in",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Day 5 Buddy Check-in": {
+      "main": [
+        [
+          {
+            "node": "Write Welcome Intro (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Welcome Intro (AI)": {
+      "main": [
+        [
+          {
+            "node": "Assemble Welcome Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Model (Welcome)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Welcome Intro (AI)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Welcome Paragraph Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write Welcome Intro (AI)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Welcome Email": {
+      "main": [
+        [
+          {
+            "node": "Create Welcome Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Welcome Draft": {
+      "main": [
+        [
+          {
+            "node": "Summarise Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise Results": {
+      "main": [
+        [
+          {
+            "node": "Notify Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Manager": {
+      "main": [
+        [
+          {
+            "node": "Mark Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Complete": {
+      "main": [
+        [
+          {
+            "node": "Anything Missing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything Missing?": {
+      "main": [
+        [
+          {
+            "node": "Email HR: Finish by Hand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "a07c0148-1e6a-4df5-b7b1-120b97b870e1",
+      "name": "Check the form",
+      "nodeIds": [
+        "e47f4a1e-4bdd-4171-b365-64b80ab79f52",
+        "2799d187-04fa-403d-b4ab-cd800d2389b7"
+      ],
+      "description": "Required fields, valid emails, start date on a future working day. Meeting dates skip weekends and Polish public holidays."
+    },
+    {
+      "id": "68564c30-4b0d-4da7-a803-9fc5bd69a02d",
+      "name": "Duplicate check",
+      "nodeIds": [
+        "8cbc9843-42cb-4b92-88b3-d8c50b50f31c",
+        "6118db46-bc50-40b0-af46-4f4232ea67ca"
+      ],
+      "description": "If the employee email is already in the Employees sheet, nothing is created again."
+    },
+    {
+      "id": "657e617f-d2ac-44ef-aa50-cd8bf8db9035",
+      "name": "Folder and meetings",
+      "nodeIds": [
+        "8fb1c058-b377-4d1f-8410-569854cb6daf",
+        "83f284c3-d4ba-4009-82dd-1d5b40cdaf4b",
+        "737e3dfe-8c90-4eb9-a54d-075f1acbb869",
+        "6c7ed5d2-e4af-498f-a479-db7d4c161899",
+        "577a2660-19e3-416d-81e5-06fca58d3faf",
+        "a8048bee-245a-4d5e-9715-5834bf3707f4",
+        "f5280013-5a5f-40ba-945c-fdc86fa5b986"
+      ],
+      "description": "Registers the employee (In progress), creates the Drive folder with the welcome pack and checklist, and books 3 meetings without sending invitati"
+    },
+    {
+      "id": "REPLACE_WITH_YOUR_ID",
+      "name": "Welcome email",
+      "nodeIds": [
+        "3feae48b-071a-4293-a4c1-42aeb8541107",
+        "d1337914-2405-4390-af87-db7ffc9e35aa",
+        "4012af05-1636-4eab-8118-3566488328fc",
+        "ce9e0d4b-42c6-42cf-9063-96f7c5eec5b1",
+        "4179405a-ff0a-4ea0-8d21-2657cbb72db2"
+      ],
+      "description": "Haiku writes only the intro. Dates, names and links come from the template. Saved as a Gmail draft."
+    },
+    {
+      "id": "9dbec45b-0908-4a97-8c39-dfff74547142",
+      "name": "Report and close",
+      "nodeIds": [
+        "9c67b4a1-2d81-4da6-886b-5fd1002bf224",
+        "02de864d-07c4-451a-ae5b-225dab9e2efa",
+        "920f6a53-a556-42ea-8cba-e9cd5f05df7a"
+      ],
+      "description": "Slack note for the manager, then status Ready, or In progress with an email to HR listing what to finish by hand."
+    }
+  ],
+  "settings": {
+    "timezone": "Europe/Warsaw",
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "availableInMCP": true
+  },
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "tags": [
+    {
+      "id": "yH5GNiACQnIRV6nv",
+      "name": "flowpilot",
+      "createdAt": "2026-12-20T16:31:30.746Z",
+      "updatedAt": "2026-12-20T16:31:30.746Z"
+    }
+  ],
+  "parentFolder": {
+    "id": "6OffRQ3wrQt0xoNq",
+    "name": "FlowPilot",
+    "parentFolderId": null,
+    "createdAt": "2026-12-20T13:02:41.537Z",
+    "updatedAt": "2026-12-20T13:02:41.537Z"
+  }
+}

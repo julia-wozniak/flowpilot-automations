@@ -1,0 +1,2 @@
+employee_id,created_at,employee_name,email,department,position,manager,manager_email,start_date,drive_folder_url,meetings_created,welcome_draft_created,onboarding_status,mode
+EMP-261221134407-25,2026-12-21T13:44:07.000+01:00,Ewa Malinowska,ewa.malinowska@example.com,Marketing,Content Marketing Specialist,Piotr Lewandowski,piotr.lewandowski@example.com,2027-01-04,https://drive.google.com/drive/folders/EXAMPLE_FOLDER_ID,3,TRUE,Ready,test

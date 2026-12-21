@@ -1,0 +1,24 @@
+==== 1. Form sent twice (Email HR: Not Processed) ====
+Subject: New hire form sent twice: Ewa Malinowska
+
+Ewa Malinowska (ewa.malinowska@example.com) is already in the Employees sheet as EMP-261221133605-47, status "In progress". The second form was ignored: no new folder, meetings or email were created.
+
+If something changed (start date, manager), update the existing onboarding by hand.
+
+==== 2. Invalid form (Email HR: Not Processed) ====
+Subject: New hire form not processed: Marek Zieliński
+
+The new hire form for Marek Zieliński (marek.zielinski@example) was not processed. Nothing was created: no folder, no meetings, no email.
+
+Please fix the following and send the form again:
+- Employee email is not valid: marek.zielinski@example
+- Start date 2026-12-01 is not in the future
+
+==== 3. A step failed (Email HR: Finish by Hand) ====
+Subject: Onboarding of Ewa Malinowska needs a hand
+
+The onboarding of Ewa Malinowska (EMP-261221133605-47, starts 2027-01-04) is not complete. Its status stays "In progress".
+
+Not done automatically: day 1 meeting, day 2 HR session, day 5 buddy check-in.
+
+Please do these by hand, then set the status to Ready in the Employees sheet.
