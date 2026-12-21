@@ -1,0 +1,57 @@
+{
+  "how_to_use": "Fill the Receivables tab with sheet-receivables-seed.csv, then start the workflow by hand with the input below (pin it on 'Run Manually'). Compare each invoice with 'expected'. Run it a second time with the same input for the last case. Reset last_reminder_stage and last_reminder_sent from the seed file before the next full test.",
+  "input": {
+    "run_date": "2026-12-22"
+  },
+  "cases": [
+    {
+      "invoice_number": "FP/2026/11/031",
+      "situation": "Due 2026-12-04, 18 days overdue, no reminder sent yet",
+      "expected": { "action": "final", "stage": "Final notice", "draft": true, "in_summary": "Needs a person: final notice drafted" }
+    },
+    {
+      "invoice_number": "FP/2026/11/034",
+      "situation": "Due 2026-12-10, 12 days overdue",
+      "expected": { "action": "reminder", "stage": "Payment reminder", "draft": true }
+    },
+    {
+      "invoice_number": "FP/2026/12/002",
+      "situation": "Due 2026-12-15, 7 days overdue",
+      "expected": { "action": "friendly", "stage": "Friendly reminder", "draft": true }
+    },
+    {
+      "invoice_number": "FP/2026/12/005",
+      "situation": "Due 2026-12-17, 5 days overdue",
+      "expected": { "action": "friendly", "stage": "Friendly reminder", "draft": true }
+    },
+    {
+      "invoice_number": "FP/2026/12/007",
+      "situation": "Paid",
+      "expected": { "action": "skip", "reason": "Paid", "draft": false }
+    },
+    {
+      "invoice_number": "FP/2026/12/009",
+      "situation": "Contact email missing",
+      "expected": { "action": "data_problem", "reason": "Contact email missing", "draft": false, "in_summary": "Needs a person: data problem" }
+    },
+    {
+      "invoice_number": "FP/2026/12/012",
+      "situation": "Due 2026-12-28",
+      "expected": { "action": "skip", "reason": "Not due yet (due in 6 days)", "draft": false }
+    },
+    {
+      "invoice_number": "FP/2026/11/029",
+      "situation": "7800 EUR, due 2026-11-24, 28 days overdue, Payment reminder already sent on 2026-12-08",
+      "expected": { "action": "final", "stage": "Final notice", "draft": true, "in_summary": "Needs a person: final notice drafted" }
+    },
+    {
+      "invoice_number": "all",
+      "situation": "Second run on the same run_date",
+      "expected": { "drafted": 0, "reason_for_reminders": "A reminder already went out today", "summary_subject": "Payment reminders 2026-12-22: 0 drafted, 1 need a person" }
+    }
+  ],
+  "expected_summary": {
+    "subject": "Payment reminders 2026-12-22: 5 drafted, 3 need a person",
+    "overdue_totals": { "PLN": 17350, "EUR": 7800 }
+  }
+}

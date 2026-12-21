@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "paragraph": {
+      "type": "string",
+      "description": "2 or 3 sentences, at most 70 words. No numbers, dates, amounts, invoice numbers or bank details."
+    }
+  },
+  "required": [
+    "paragraph"
+  ]
+}

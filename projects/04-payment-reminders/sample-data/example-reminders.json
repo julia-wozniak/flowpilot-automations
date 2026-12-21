@@ -1,0 +1,37 @@
+[
+  {
+    "invoice_number": "FP/2026/11/031",
+    "stage": "Final notice",
+    "to": "finance@abc-consulting.example.com",
+    "subject": "Final notice: invoice FP/2026/11/031",
+    "body": "Hello ABC Consulting team,\n\nThis is our final notice regarding the invoice below, which is now overdue and remains unpaid. Since this is our last reminder before the matter is escalated, we kindly ask ABC Consulting to arrange payment without further delay or to contact us today if there is an issue with the invoice.\n\nInvoice: FP/2026/11/031\nAmount due: 3 200.00 PLN\nDue date: 2026-12-04 (18 days ago)\nBank account: PL 12 1140 2004 0000 3502 7654 3210\nPayment reference: FP/2026/11/031\n\nIf we do not receive payment or hear from you within 7 days, we will pass this invoice to our collections process.\n\nIf you have already paid, please ignore this message or reply with the payment date, and we will update our records.\n\nBest regards,\nFinance Team\nFlowPilot Studio"
+  },
+  {
+    "invoice_number": "FP/2026/11/034",
+    "stage": "Payment reminder",
+    "to": "finance@xyz-logistics.example.com",
+    "subject": "Payment reminder: invoice FP/2026/11/034 is 12 days overdue",
+    "body": "Hello XYZ Logistics team,\n\nWe are writing to let you know that the invoice below is now overdue for payment. We would be grateful if you could arrange payment at your earliest convenience. If anything about the invoice is not correct or you have a question, please let us know and we will be happy to help.\n\nInvoice: FP/2026/11/034\nAmount due: 4 500.00 PLN\nDue date: 2026-12-10 (12 days ago)\nBank account: PL 12 1140 2004 0000 3502 7654 3210\nPayment reference: FP/2026/11/034\n\nIf you have already paid, please ignore this message or reply with the payment date, and we will update our records.\n\nBest regards,\nFinance Team\nFlowPilot Studio"
+  },
+  {
+    "invoice_number": "FP/2026/12/002",
+    "stage": "Friendly reminder",
+    "to": "hello@bloom-studio.example.com",
+    "subject": "Friendly reminder: invoice FP/2026/12/002",
+    "body": "Hello Bloom Studio team,\n\nThank you for working with FlowPilot Studio, Bloom Studio. This is a friendly reminder that an invoice for our recent services is now due, and we wanted to make sure it didn't slip past you. If you have already arranged payment, please accept our thanks; otherwise, we would be grateful if you could settle it at your earliest convenience.\n\nInvoice: FP/2026/12/002\nAmount due: 1 800.00 PLN\nDue date: 2026-12-15 (7 days ago)\nBank account: PL 12 1140 2004 0000 3502 7654 3210\nPayment reference: FP/2026/12/002\n\nBest regards,\nFinance Team\nFlowPilot Studio"
+  },
+  {
+    "invoice_number": "FP/2026/12/005",
+    "stage": "Friendly reminder",
+    "to": "ap@techflow.example.com",
+    "subject": "Friendly reminder: invoice FP/2026/12/005",
+    "body": "Hello TechFlow SaaS team,\n\nWe hope you are doing well, and we wanted to send a friendly reminder that an invoice from FlowPilot Studio is now due. Thank you for working with us, TechFlow SaaS, and we truly appreciate your business. If you have already arranged payment, thank you, and if you have any questions, please just let us know.\n\nInvoice: FP/2026/12/005\nAmount due: 6 900.00 PLN\nDue date: 2026-12-17 (5 days ago)\nBank account: PL 12 1140 2004 0000 3502 7654 3210\nPayment reference: FP/2026/12/005\n\nBest regards,\nFinance Team\nFlowPilot Studio"
+  },
+  {
+    "invoice_number": "FP/2026/11/029",
+    "stage": "Final notice",
+    "to": "ap@techflow.example.com",
+    "subject": "Final notice: invoice FP/2026/11/029",
+    "body": "Hello TechFlow SaaS team,\n\nThis is our final reminder regarding the outstanding invoice for TechFlow SaaS, which is now overdue following our earlier payment reminder. Before this matter is escalated, we kindly ask you to arrange payment or contact us today if there is an issue with the invoice. Thank you for your prompt attention to this matter.\n\nInvoice: FP/2026/11/029\nAmount due: 7 800.00 EUR\nDue date: 2026-11-24 (28 days ago)\nBank account: PL 12 1140 2004 0000 3502 7654 3210\nPayment reference: FP/2026/11/029\n\nIf we do not receive payment or hear from you within 7 days, we will pass this invoice to our collections process.\n\nIf you have already paid, please ignore this message or reply with the payment date, and we will update our records.\n\nBest regards,\nFinance Team\nFlowPilot Studio"
+  }
+]

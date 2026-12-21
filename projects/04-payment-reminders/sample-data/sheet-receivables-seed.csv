@@ -1,0 +1,9 @@
+invoice_number,customer,contact_email,amount,currency,issue_date,due_date,payment_status,last_reminder_stage,last_reminder_sent,notes
+FP/2026/11/031,ABC Consulting,finance@abc-consulting.example.com,3200,PLN,2026-11-20,2026-12-04,Unpaid,,,
+FP/2026/11/034,XYZ Logistics,finance@xyz-logistics.example.com,4500,PLN,2026-11-26,2026-12-10,Unpaid,,,
+FP/2026/12/002,Bloom Studio,hello@bloom-studio.example.com,1800,PLN,2026-12-01,2026-12-15,Unpaid,,,
+FP/2026/12/005,TechFlow SaaS,ap@techflow.example.com,6900,PLN,2026-12-03,2026-12-17,Unpaid,,,
+FP/2026/12/007,ABC Consulting,finance@abc-consulting.example.com,2400,PLN,2026-12-05,2026-12-19,Paid,,,
+FP/2026/12/009,Bloom Studio,,950,PLN,2026-12-06,2026-12-13,Unpaid,,,Contact email missing
+FP/2026/12/012,XYZ Logistics,finance@xyz-logistics.example.com,5100,PLN,2026-12-14,2026-12-28,Unpaid,,,
+FP/2026/11/029,TechFlow SaaS,ap@techflow.example.com,7800,EUR,2026-11-10,2026-11-24,Unpaid,Payment reminder,2026-12-08,
