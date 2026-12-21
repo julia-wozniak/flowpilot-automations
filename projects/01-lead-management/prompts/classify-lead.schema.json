@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "Customer Support Automation",
+        "Sales & CRM Automation",
+        "Finance Automation",
+        "Marketing Automation",
+        "HR & Operations Automation",
+        "Other"
+      ]
+    },
+    "lead_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "summary": {
+      "type": "string",
+      "description": "One sentence, at most 25 words, what the company wants"
+    },
+    "reasoning": {
+      "type": "string",
+      "description": "One short sentence explaining the score"
+    }
+  },
+  "required": [
+    "category",
+    "lead_score",
+    "summary",
+    "reasoning"
+  ]
+}

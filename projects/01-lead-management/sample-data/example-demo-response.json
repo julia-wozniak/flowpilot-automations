@@ -1,0 +1,25 @@
+{
+  "request": {
+    "name": "Anna Kowalska",
+    "email": "anna@abc-consulting.example.com",
+    "company": "ABC Consulting",
+    "industry": "Consulting",
+    "company_size": "25",
+    "message": "We are a 25-person consulting firm. Our support inbox gets 200 emails a week and we answer each one by hand. We want classification and draft replies automated before March."
+  },
+  "response": {
+    "ok": true,
+    "lead_id": "LEAD-261220173739-31",
+    "category": "Customer Support Automation",
+    "priority": "High",
+    "lead_score": 88,
+    "summary": "ABC Consulting wants its support inbox of about 200 weekly emails automatically classified and draft replies generated before March.",
+    "is_duplicate": false,
+    "needs_review": false,
+    "next_steps": [
+      "In live mode: a HubSpot contact and a CRM sheet row are created",
+      "In live mode: a confirmation email is prepared as a Gmail draft for a person to send",
+      "In live mode: sales get a Slack alert"
+    ]
+  }
+}

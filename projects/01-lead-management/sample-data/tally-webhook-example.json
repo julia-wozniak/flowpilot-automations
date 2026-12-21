@@ -1,0 +1,49 @@
+{
+  "eventType": "FORM_RESPONSE",
+  "data": {
+    "fields": [
+      {
+        "label": "Name",
+        "type": "INPUT_TEXT",
+        "value": "Marta Zielinska"
+      },
+      {
+        "label": "Email",
+        "type": "INPUT_EMAIL",
+        "value": "marta@example.com"
+      },
+      {
+        "label": "Company",
+        "type": "INPUT_TEXT",
+        "value": "ABC Consulting"
+      },
+      {
+        "label": "Industry",
+        "type": "INPUT_TEXT",
+        "value": "Consulting"
+      },
+      {
+        "label": "Company size",
+        "type": "DROPDOWN",
+        "value": [
+          "opt2"
+        ],
+        "options": [
+          {
+            "id": "opt1",
+            "text": "1-10"
+          },
+          {
+            "id": "opt2",
+            "text": "11-50"
+          }
+        ]
+      },
+      {
+        "label": "Message",
+        "type": "TEXTAREA",
+        "value": "We receive 80 support emails a day and want to automate triage."
+      }
+    ]
+  }
+}

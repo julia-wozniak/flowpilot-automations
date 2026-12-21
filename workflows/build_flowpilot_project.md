@@ -37,7 +37,7 @@
    9. README explains the business problem and the solution.
    10. Screenshot and a 1 to 2 minute video exist.
 6. **Julia's check.** Julia opens the workflow, runs it once on real credentials and approves.
-7. **Export:** `python tools/export_sanitized_workflow.py <workflowId> projects/<nn-name>/workflow.json`.
+7. **Export:** `python tools/export_sanitized_workflow.py <workflowId> projects/<nn-name>/workflow.json`, then `python tools/extract_prompts.py projects/<nn-name>` to refresh `prompts/` from the export. Put the test inputs (in the demo webhook format, with expected results), one real demo request/response, and the sheet tabs as CSV in `sample-data/`.
 8. **Interview prep:** follow `workflows/interview_prep.md`.
 9. **Commit** to `flowpilot-automations` with a message describing what the workflow does.
 

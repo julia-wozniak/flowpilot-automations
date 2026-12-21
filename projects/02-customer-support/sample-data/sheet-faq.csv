@@ -1,0 +1,10 @@
+faq_id,category,question,answer
+FAQ-01,Invoice,I found an error on my invoice. What should I do?,"Reply with the invoice number and what looks wrong. Our finance team checks it within 2 business days and, if the invoice is wrong, issues a corrected invoice or a credit note."
+FAQ-02,Invoice,Can I get a copy of an invoice?,Yes. Send us the invoice number or the order date and we will email a PDF copy.
+FAQ-03,Order,Where is my order?,Send us your order number. We reply with the current status and the tracking link once the order has been shipped.
+FAQ-04,Order,Can I change or cancel my order?,Orders can be changed or cancelled until they are shipped. Reply with the order number and the change you need.
+FAQ-05,Return,How do I return a product?,You can return a product within 14 days of delivery. Reply with the order number and we will send the return label and instructions.
+FAQ-06,Return,When will I get my refund?,Refunds are paid to the original payment method within 5 business days after we receive the returned product.
+FAQ-07,Complaint,The product arrived damaged.,"We are sorry about that. Please send a photo of the damage and the order number. We will send a replacement or a refund, whichever you prefer."
+FAQ-08,Account,I cannot log in to my account.,"Use the password reset link on the login page. If the reset email does not arrive within 10 minutes, reply and our support team will help."
+FAQ-09,Other,What are your support hours?,"Our support team works Monday to Friday, 8:00 to 17:00 (CET)."

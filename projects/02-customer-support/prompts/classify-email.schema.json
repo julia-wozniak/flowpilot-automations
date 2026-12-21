@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "Invoice",
+        "Order",
+        "Return",
+        "Complaint",
+        "Account",
+        "Other"
+      ]
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "neutral",
+        "negative"
+      ]
+    },
+    "urgent": {
+      "type": "boolean",
+      "description": "True only if the sender states a deadline today or tomorrow, a stopped operation, or a safety or legal issue"
+    },
+    "needs_reply": {
+      "type": "boolean",
+      "description": "False for newsletters, marketing, spam, automatic notifications and out-of-office replies"
+    },
+    "summary": {
+      "type": "string",
+      "description": "One neutral sentence in English, at most 25 words, what the sender wants"
+    },
+    "reasoning": {
+      "type": "string",
+      "description": "One short sentence explaining the category"
+    }
+  },
+  "required": [
+    "category",
+    "sentiment",
+    "urgent",
+    "needs_reply",
+    "summary",
+    "reasoning"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "request": {
+    "from_name": "Piotr Nowak",
+    "from_email": "piotr.nowak@example.com",
+    "subject": "Where is order 48213?",
+    "message": "Hi, could you tell me where order 48213 is? We planned to receive it this week."
+  },
+  "response": {
+    "ok": true,
+    "ticket_id": "TCK-261220174646-83",
+    "category": "Order",
+    "priority": "Medium",
+    "sentiment": "neutral",
+    "department": "Operations",
+    "requires_human_review": false,
+    "summary": "The sender asks where order 48213 is, as they expected delivery this week.",
+    "faq_used": "FAQ-03, FAQ-04",
+    "reply_draft": "Hello Piotr,\n\nThank you for getting in touch about order 48213. We understand you were expecting it this week.\n\nWe can share the current status and tracking link once the order has been shipped. Our team will check the order and reply to you within one business day.\n\nIf you need to change or cancel the order, please reply with the order number and the change you need. Orders can be changed or cancelled until they are shipped.\n\nBest regards,\nXYZ Logistics Customer Support",
+    "next_steps": [
+      "In live mode: the ticket is logged and routed to Operations",
+      "In live mode: the reply is saved as a Gmail draft in the thread for an agent to check and send"
+    ]
+  }
+}
