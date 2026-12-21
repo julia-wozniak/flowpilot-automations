@@ -1,0 +1,74 @@
+{
+  "how_to_use": "Start the workflow from 'Run Manually' with { \"run_date\": \"YYYY-MM-DD\" }. The feeds are live, so the articles depend on the day you run it. Where 'pin' is given, also pin those nodes with that data. Every node not pinned runs for real: the feeds, Sheets, the model and Gmail. Clear the Content Sources tab before case 1 to start from an empty archive.",
+  "feeds": [
+    { "source": "HubSpot Marketing Blog", "feed_url": "https://blog.hubspot.com/marketing/rss.xml" },
+    { "source": "Buffer", "feed_url": "https://buffer.com/resources/rss/" },
+    { "source": "Social Media Examiner", "feed_url": "https://www.socialmediaexaminer.com/feed/" },
+    { "source": "Ahrefs Blog", "feed_url": "https://ahrefs.com/blog/feed/" },
+    { "source": "Zapier Blog", "feed_url": "https://zapier.com/blog/feeds/latest/" },
+    { "source": "n8n Blog", "feed_url": "https://blog.n8n.io/rss/" }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "name": "Normal week",
+      "input": { "run_date": "2026-12-21" },
+      "expected": "3 to 5 items, every link taken from a feed, Gmail draft 'Bloom Weekly #52: ...', one Content Sources row per item with used_in_issue 2026-W52",
+      "result_2026_12_21": "execution 2995: 25 candidates from 6 feeds, 4 items, no editor note, 4 rows archived"
+    },
+    {
+      "id": 2,
+      "name": "One feed URL broken",
+      "input": { "run_date": "2026-12-21" },
+      "pin": {
+        "Feed List": [
+          { "source": "HubSpot Marketing Blog", "feed_url": "https://blog.hubspot.com/marketing/rss.xml" },
+          { "source": "Buffer", "feed_url": "https://buffer.com/resources/rss/" },
+          { "source": "Broken Feed (test)", "feed_url": "https://feeds.example.invalid/marketing.xml" },
+          { "source": "Social Media Examiner", "feed_url": "https://www.socialmediaexaminer.com/feed/" },
+          { "source": "Ahrefs Blog", "feed_url": "https://ahrefs.com/blog/feed/" },
+          { "source": "Zapier Blog", "feed_url": "https://zapier.com/blog/feeds/latest/" },
+          { "source": "n8n Blog", "feed_url": "https://blog.n8n.io/rss/" }
+        ]
+      },
+      "expected": "Issue built from the other 6 feeds; the editor note names the broken feed",
+      "result_2026_12_21": "execution 2992: 5 items, 'Feeds not read this week: Broken Feed (test) (The connection cannot be established...)'"
+    },
+    {
+      "id": 3,
+      "name": "Second run the same week",
+      "input": { "run_date": "2026-12-21" },
+      "precondition": "Case 1 has just run, so its articles are in Content Sources",
+      "expected": "None of the articles of case 1 appears again",
+      "result_2026_12_21": "execution 2991: none of the 4 earlier articles was a candidate"
+    },
+    {
+      "id": 4,
+      "name": "AI invents a URL",
+      "input": { "run_date": "2026-12-21" },
+      "pin": {
+        "Load Used Articles": [{ "url": "https://example.com/old-article", "title": "Old article", "source": "Test", "published_at": "2026-11-01", "added_at": "2026-11-05", "used_in_issue": "2026-W45" }],
+        "Pick and Summarise (AI)": [{ "output": {
+          "title": "Search, Reels and AI trends",
+          "intro": "Three practical reads for this week.",
+          "items": [
+            { "url": "https://blog.hubspot.com/marketing/prioritize-aeo-recommendations", "headline": "Prioritize AEO recommendations with data", "summary": "The article ranks AEO recommendations using experiment data.", "why_it_matters": "Small teams can focus on what pays off." },
+            { "url": "https://blog.hubspot.com/marketing/ai-marketing-trends-2027", "headline": "AI marketing trends for 2027", "summary": "An overview of the AI trends to watch next year.", "why_it_matters": "Plan ahead." },
+            { "url": "https://ahrefs.com/blog/traffic-explorer-use-cases/?utm_source=newsletter&utm_medium=email", "headline": "Seven ways to reverse-engineer competitors", "summary": "Seven use cases for estimating a competitor's traffic across channels.", "why_it_matters": "Cheap competitive research." },
+            { "url": "https://blog.hubspot.com/marketing/prioritize-aeo-recommendations/", "headline": "AEO priorities again", "summary": "Same article a second time.", "why_it_matters": "Duplicate." },
+            { "url": "https://www.socialmediaexaminer.com/how-to-develop-a-signature-instagram-reels-style-that-gets-shared/", "headline": "Build a signature Reels style", "summary": "The VASE framework for a recurring Reels series.", "why_it_matters": "A repeatable format saves planning time." }
+          ]
+        } }]
+      },
+      "expected": "The invented URL and the duplicate are dropped and named in the editor note; the utm link is accepted and stored without utm",
+      "result_2026_12_21": "execution 2993: 3 items kept, 2 dropped, archived URL https://ahrefs.com/blog/traffic-explorer-use-cases/"
+    },
+    {
+      "id": 5,
+      "name": "Not enough new articles",
+      "input": { "run_date": "2026-10-01" },
+      "expected": "No AI call and no draft; marketing gets 'Bloom Weekly 2026-W40: not enough new articles'",
+      "result_2026_12_21": "execution 2996: 0 articles in the window, email sent"
+    }
+  ]
+}

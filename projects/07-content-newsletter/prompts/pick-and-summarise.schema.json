@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of this issue, at most 10 words."
+    },
+    "intro": {
+      "type": "string",
+      "description": "2 or 3 sentences that introduce the theme of this week."
+    },
+    "items": {
+      "type": "array",
+      "description": "3 to 5 articles, the most useful first.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Copied exactly from the URL line of the chosen article."
+          },
+          "headline": {
+            "type": "string",
+            "description": "Short headline in your own words, at most 12 words."
+          },
+          "summary": {
+            "type": "string",
+            "description": "2 sentences: what the article says, based only on its title and snippet."
+          },
+          "why_it_matters": {
+            "type": "string",
+            "description": "1 sentence: why it matters for a small marketing team."
+          }
+        },
+        "required": [
+          "url",
+          "headline",
+          "summary",
+          "why_it_matters"
+        ]
+      }
+    },
+    "takeaway": {
+      "type": "string",
+      "description": "One closing sentence: the one thing to try this week."
+    }
+  },
+  "required": [
+    "title",
+    "intro",
+    "items",
+    "takeaway"
+  ]
+}

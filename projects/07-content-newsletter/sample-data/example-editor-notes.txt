@@ -1,0 +1,23 @@
+The yellow "Note for the editor (delete before sending)" box appears at the top of the draft only when something needs a look.
+Real examples from the tests on 2026-12-21:
+
+==== A feed could not be read (execution 2992) ====
+Feeds not read this week: Broken Feed (test) (The connection cannot be established, this usually occurs due to an incorrect host (domain) value).
+
+==== The AI returned an invented URL and a duplicate (execution 2993) ====
+2 AI items were dropped: https://blog.hubspot.com/marketing/ai-marketing-trends-2027 (not in the candidate list); https://blog.hubspot.com/marketing/prioritize-aeo-recommendations/ (same article twice).
+
+==== The AI call failed (execution 2991, before the token limit was raised) ====
+The AI step failed.
+3 articles were added from the feed without an AI summary, to reach 3.
+(Title of that issue: "This week in marketing". Each item shows the feed's own title and snippet.)
+
+==== Not enough new articles: email to marketing, no draft (execution 2996, run_date 2026-10-01) ====
+Subject: Bloom Weekly 2026-W40: not enough new articles
+
+No newsletter draft was created this week. New articles found between 2026-09-24 and 2026-10-01: 0. An issue needs at least 3.
+
+Articles skipped because they were in an earlier issue: 0
+Feeds read: 6 of 6
+
+You can write this issue by hand or skip a week.
