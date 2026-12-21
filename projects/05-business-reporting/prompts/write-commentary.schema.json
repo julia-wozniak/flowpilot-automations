@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "2 or 3 sentences: the most important change this week."
+    },
+    "highlights": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Up to 3 good developments, one sentence each."
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Up to 3 developments that need attention, one sentence each. Cover every flagged metric that got worse."
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Up to 3 concrete next steps for the manager, one sentence each."
+    }
+  },
+  "required": [
+    "summary",
+    "highlights",
+    "warnings",
+    "recommendations"
+  ]
+}

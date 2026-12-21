@@ -1,0 +1,65 @@
+{
+  "how_to_use": "Start the workflow by hand with 'input' pinned on 'Run Manually'. Where 'pin' is given, also pin those nodes with that data. The Business KPIs tab must hold sheet-business-kpis.csv, and Receivables the seed from projects/04-payment-reminders/sample-data/sheet-receivables-seed.csv. Every run emails the manager and archives one HTML file in Drive.",
+  "cases": [
+    {
+      "id": 1,
+      "name": "Seeded data",
+      "input": { "run_date": "2026-12-21" },
+      "expected": {
+        "week": "2026-12-14 to 2026-12-20",
+        "new_leads": "45 vs 38, +18.4%, flagged: outside the 4-week range (33 to 40)",
+        "closed_deals": "12 vs 9, +33.3%, flagged",
+        "revenue_pln": "68900 vs 57400, +20%, flagged: outside the 4-week range (not above the 20% threshold)",
+        "open_tickets": "27 vs 19, +42.1%, flagged, worse",
+        "overdue_invoices": "8 vs 5, +60%, flagged, worse",
+        "right_now": "6 unpaid invoices past due (7800 EUR, 17350 PLN), 1 lead waiting for a first contact",
+        "subject": "Weekly report 2026-12-14 to 2026-12-20: 5 KPIs flagged",
+        "ai_used": true
+      }
+    },
+    {
+      "id": 2,
+      "name": "Zero last week",
+      "input": { "run_date": "2026-12-21" },
+      "pin": {
+        "Load KPI History": [
+          { "week_start": "2026-11-16", "new_leads": "33", "closed_deals": "2", "revenue_pln": "58300", "open_tickets": "18", "overdue_invoices": "0" },
+          { "week_start": "2026-11-23", "new_leads": "36", "closed_deals": "1", "revenue_pln": "55100", "open_tickets": "21", "overdue_invoices": "0" },
+          { "week_start": "2026-11-30", "new_leads": "40", "closed_deals": "3", "revenue_pln": "61800", "open_tickets": "17", "overdue_invoices": "0" },
+          { "week_start": "2026-12-07", "new_leads": "38", "closed_deals": "0", "revenue_pln": "57400", "open_tickets": "19", "overdue_invoices": "0" },
+          { "week_start": "2026-12-14", "new_leads": "39", "closed_deals": "4", "revenue_pln": "58000", "open_tickets": "18", "overdue_invoices": "0" }
+        ]
+      },
+      "expected": {
+        "closed_deals": "4 vs 0: change shown as 'new', flagged 'new: it was 0 last week', no division by zero",
+        "overdue_invoices": "0 vs 0: change 0%, not flagged",
+        "subject": "Weekly report 2026-12-14 to 2026-12-20: 1 KPI flagged"
+      }
+    },
+    {
+      "id": 3,
+      "name": "AI uses a number that is not in the table",
+      "input": { "run_date": "2026-12-21" },
+      "pin": {
+        "Write Commentary (AI)": [
+          { "output": { "summary": "A strong week: new leads reached 45 and closed deals 12 (+33.3%).", "highlights": ["Revenue reached 68900 PLN, about 25% above the November average."], "warnings": ["Open support tickets rose to 27 (+42.1%)."], "recommendations": ["Ask support to review the open tickets."] } }
+        ]
+      },
+      "expected": {
+        "ai_used": false,
+        "ai_unknown_numbers": [25],
+        "report": "Plain summary 'Week 2026-12-14 to 2026-12-20: 5 of 5 KPIs are flagged.' with a note that the AI commentary was not used"
+      }
+    },
+    {
+      "id": 4,
+      "name": "No KPI row for the week",
+      "input": { "run_date": "2026-12-28" },
+      "expected": {
+        "subject": "Weekly report 2026-12-21: KPI data missing",
+        "ai_called": false,
+        "report": "No report this week: the Business KPIs tab has no row for the week starting 2026-12-21"
+      }
+    }
+  ]
+}
