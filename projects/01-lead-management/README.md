@@ -7,6 +7,22 @@
 
 Enquiries arrive through the website form. Someone copies each one into the CRM by hand, decides whether it is worth a call, and forwards it to sales. The first reply is slow. The same person writes twice and ends up in the CRM twice. Each salesperson judges leads differently, so a promising one can wait behind a student asking for a free tutorial.
 
+## How it is used in practice
+
+The form takes the place of the "Contact us" or "Get a quote" form on the company website. Tally offers three ways to place it, none of which needs code:
+
+| Placement | What the visitor sees | Typical use |
+|---|---|---|
+| Embedded | The form is part of the contact page | Website contact page |
+| Popup | A "Book a call" button opens the form | Landing pages, pricing page |
+| Link | The form on its own page | Email signature, LinkedIn, a QR code at a trade fair |
+
+The visitor fills in six fields and sees a thank-you message. About 5 seconds later the lead is in HubSpot and the sheet, scored and prioritised, a reply waits in Gmail as a draft, and sales get a Slack alert if the lead is High priority. Nobody copies anything by hand.
+
+For a client, the same workflow works with their existing form. Most form tools (Typeform, Webflow, WordPress form plugins) can send a webhook. Only the trigger and the node that reads the fields change. Validation, AI scoring, CRM, sheet, draft and alert stay as they are.
+
+The live form writes to a real CRM and posts to a real Slack channel, so it is not linked from the portfolio. A public page should call the demo entry point instead: a visitor sees how the AI scores their enquiry, and nothing is saved except a masked log row.
+
 ## What the workflow does
 
 ![The workflow in n8n](screenshots/workflow-canvas.png)
@@ -108,7 +124,7 @@ Examples:
    - Header Auth for the demo webhook: header `X-FlowPilot-Secret`, value of your choice
 3. Create a `Leads` tab with the header from `sample-data/sheet-leads.csv`. Set the sheet ID in `Config` and in the Sheets nodes.
 4. In `Config`, set `slack_channel_id` and optionally `ai_model`. Set the same channel in `Notify Sales on Slack`.
-5. In Tally, add a webhook to the production URL of `Tally Form Submitted` and publish both the form and the workflow. The form needs fields labelled Name, Email, Company, Industry, Company size and Message. Matching is by label, case-insensitive.
+5. In Tally, add a webhook to the production URL of `Tally Form Submitted` and publish both the form and the workflow. To place the form on a website, use Share → Embed in Tally and paste the snippet into the page (WordPress, Webflow, Wix, Framer and others take it as an HTML block). The form needs fields labelled Name, Email, Company, Industry, Company size and Message. Matching is by label, case-insensitive.
 6. To try the demo path, POST one of the inputs from `sample-data/test-cases.json` to `Portfolio Demo Request` with the secret header.
 
 ## Limitations
