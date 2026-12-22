@@ -9,6 +9,8 @@ The marketing team wants to send a weekly newsletter about their industry: socia
 
 ## What the workflow does
 
+![The workflow in n8n](screenshots/workflow-canvas.png)
+
 1. Runs every Thursday at 09:00 Europe/Warsaw. It can also be started by hand, optionally with a `run_date` to replay a given week.
 2. Reads 6 public RSS feeds:
    - marketing: HubSpot Marketing Blog, Buffer, Social Media Examiner, Ahrefs

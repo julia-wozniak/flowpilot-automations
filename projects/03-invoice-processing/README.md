@@ -9,6 +9,8 @@ Supplier invoices arrive as PDFs, some of them scans. Someone in accounts payabl
 
 ## What the workflow does
 
+![The workflow in n8n](screenshots/workflow-canvas.png)
+
 1. Picks up every new file in the Drive folder `FlowPilot / Invoices Inbox` (Drive trigger, once a minute). Files that are not PDFs are ignored.
 2. Downloads the PDF and sends it **as a file** to Claude Sonnet 5.5 through OpenRouter. The model reads text PDFs and image-only scans the same way, so there is no separate OCR step.
 3. The model returns the fields as JSON, checked against a strict schema: invoice number, supplier, supplier NIP, issue and due dates, net, VAT rate, VAT, gross and currency. It is told to copy what is printed and to calculate nothing.

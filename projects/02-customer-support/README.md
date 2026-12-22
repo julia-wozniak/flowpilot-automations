@@ -9,6 +9,8 @@ A shared support inbox gets dozens of emails a day. Someone reads each one, deci
 
 ## What the workflow does
 
+![The workflow in n8n](screenshots/workflow-canvas.png)
+
 1. Picks up every new email sent to the support address (Gmail trigger, once a minute).
 2. Checks the input before spending anything on AI: valid sender, a message of at least 10 characters.
 3. Classifies the email with Claude Haiku 5.5: category, sentiment, urgency, whether it needs a reply, and a one-sentence summary.

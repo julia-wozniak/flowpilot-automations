@@ -9,6 +9,8 @@ Finance keeps a list of issued invoices and checks it by hand to see which ones 
 
 ## What the workflow does
 
+![The workflow in n8n](screenshots/workflow-canvas.png)
+
 1. Runs every weekday at 08:00 Europe/Warsaw. It can also be started by hand, optionally with a `run_date` to replay a given day.
 2. Reads the `Receivables` sheet and works out for each invoice how many days it is overdue and which stage it has reached:
 

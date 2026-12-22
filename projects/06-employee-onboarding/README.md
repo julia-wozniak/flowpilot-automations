@@ -15,6 +15,14 @@ Steps get forgotten, dates fall on a holiday, and a form sent twice creates ever
 
 ## What the workflow does
 
+![The workflow in n8n](screenshots/workflow-canvas.png)
+
+The flow is long, so here it is in two parts as well:
+
+![Part 1: intake, checks and duplicate check](screenshots/workflow-canvas-part1.png)
+
+![Part 2: folder, meetings, welcome email and report](screenshots/workflow-canvas-part2.png)
+
 1. HR fills in a **Tally form** (name, email, department, position, manager, manager email, start date), which calls the webhook. For tests, `Run With Sample Hire` sends the same Tally body.
 2. **Checks the form with rules, not AI:**
    - all fields are filled in

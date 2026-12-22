@@ -9,6 +9,8 @@ Every Monday a manager collects numbers from the CRM, the support log and the fi
 
 ## What the workflow does
 
+![The workflow in n8n](screenshots/workflow-canvas.png)
+
 1. Runs every Monday at 07:30 Europe/Warsaw. It can also be started by hand, optionally with a `run_date` to replay a given Monday.
 2. Reads three tabs of the demo sheet:
    - **Business KPIs:** weekly totals for leads, deals, revenue, open tickets and overdue invoices.
