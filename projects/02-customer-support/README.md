@@ -3,6 +3,10 @@
 **Client (fictional):** XYZ Logistics, a B2B logistics company.
 **Business area:** customer service.
 
+[![Walkthrough video: one real email node by node, a newsletter, prompt injection and invalid input](video/thumbnail.png)](https://www.youtube.com/watch?v=tfUDoRgVxXk)
+
+Walkthrough video (2 min): one real complaint email node by node, a newsletter that needs no reply, a prompt injection attempt and invalid input.
+
 ## The problem
 
 A shared support inbox gets dozens of emails a day. Someone reads each one, decides what it is and who should handle it, and types similar answers again and again. An angry complaint about a damaged delivery waits in the same queue as a newsletter.
