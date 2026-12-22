@@ -26,7 +26,9 @@ How it works
   camera is the vue-flow transform, set directly. Shots name the nodes or group
   labels to frame.
 - Values in captions, cards and panels can come from the execution through the
-  n8n API: "{{Node name::field.path}}". Only what the storyboard names is shown;
+  n8n API: "{{Node name::field.path}}" reads the first item; "{{Node name[3]::field}}"
+  reads item 3 and "{{Node name[1:0]::field}}" item 0 of output 1 (an IF's false
+  branch). Only what the storyboard names is shown;
   "mask" templates in a panel are replaced with dots, for IDs that must not appear.
 - Visual language follows the portfolio site (portfolio-site/src/styles.css):
   cream #faf8f5, ink #1e1b18, burgundy #6e2639, Plus Jakarta Sans with
@@ -125,6 +127,8 @@ OVERLAY_CSS = """
 .fp-row .v.quote { font-size: 19px; font-weight: 500; line-height: 1.5; padding-left: 16px;
   border-left: 3px solid #e6e1d9; color: #3a352f; }
 .fp-row .v.bad { color: #a3332b; }
+.fp-row .v.letter { font-size: 16.5px; font-weight: 500; line-height: 1.45; white-space: pre-line;
+  color: #3a352f; }
 .pill { display: inline-block; padding: 4px 16px; border-radius: 999px; font-size: 18px; font-weight: 700;
   background: rgb(110 38 57 / .1); color: #6e2639; }
 .pill.solid { background: #6e2639; color: #fff; }
@@ -296,9 +300,17 @@ def lookup(exec_id, node, path):
     if exec_id not in _EXEC:
         _EXEC[exec_id] = api(f"/api/v1/executions/{exec_id}?includeData=true")
     rd = _EXEC[exec_id]["data"]["resultData"]["runData"]
+    # "Node[3]" = item 3 of output 0, "Node[1:0]" = item 0 of output 1 (e.g. an IF's false branch)
+    out_i, item_i = 0, 0
+    m = re.fullmatch(r"(.+?)\[(?:(\d+):)?(\d+)\]", node)
+    if m:
+        node, out_i, item_i = m.group(1), int(m.group(2) or 0), int(m.group(3))
     if node not in rd:
         sys.exit(f"Execution {exec_id}: node '{node}' did not run")
-    v = rd[node][0]["data"]["main"][0][0]["json"]
+    try:
+        v = rd[node][0]["data"]["main"][out_i][item_i]["json"]
+    except (IndexError, TypeError):
+        sys.exit(f"Execution {exec_id}: node '{node}' has no item {item_i} on output {out_i}")
     for part in path.split("."):
         if not isinstance(v, dict) or part not in v:
             sys.exit(f"Execution {exec_id}: node '{node}' has no field '{path}'")
@@ -362,7 +374,7 @@ def value_html(row, exec_id, mask):
                 f'<div class="bar"><i style="width:{n}%" {a(0.55, "grow", 1.4)}></i></div>')
     if fmt in ("pill", "pill-solid"):
         return f'<div><span class="pill{" solid" if fmt == "pill-solid" else ""}">{html.escape(v)}</span></div>'
-    cls = {"long": "v long", "quote": "v quote", "bad": "v bad"}.get(fmt, "v")
+    cls = {"long": "v long", "quote": "v quote", "bad": "v bad", "letter": "v letter"}.get(fmt, "v")
     return f'<div class="{cls}">{html.escape(v)}</div>'
 
 
@@ -394,7 +406,7 @@ def panel_html(panel, exec_id):
             f'<div class="src" {a(0.2)}>{rich(panel.get("source", ""), exec_id)}</div>')
     kind = panel.get("type", "fields")
     if kind == "fields":
-        body = [f'<div class="fp-row" {a(0.3 + 0.12 * i)}><div class="l">{html.escape(r["label"])}</div>'
+        body = [f'<div class="fp-row" {a(0.3 + 0.12 * i)}><div class="l">{html.escape(fill(r["label"], exec_id, mask))}</div>'
                 f'{value_html(r, exec_id, mask)}</div>' for i, r in enumerate(panel["rows"])]
     elif kind == "checklist":
         body = [f'<div class="fp-check" {a(0.3 + 0.16 * i)}><div class="ic">✓</div><div>'

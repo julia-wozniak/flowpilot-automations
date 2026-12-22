@@ -1,0 +1,352 @@
+{
+  "about": "Walkthrough video of FlowPilot 04, rendered by tools/record_walkthrough.py. Executions: 2959 (README test run on 2026-12-21: sheet reset from sample-data/sheet-receivables-seed.csv, run_date 2026-12-22, only the manual trigger pinned, the model, Sheets and Gmail live) and 2957 (the second run, started right after the first test run 2956 on the same sheet and run_date, nothing drafted; the wording fix and sheet reset came after it). The finance address is never shown. Times in seconds. {{Node::field}} reads the first item, {{Node[i]::field}} item i.",
+  "label": "FlowPilot 04 · Payment reminders",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 6,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 04 · Accounts receivable",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "Payment reminders",
+      "title": "Late invoices, *chased on time*",
+      "text": "Finance used to check the invoice list by hand, write each reminder and hope nobody got the same one twice. This workflow checks the list every weekday, picks the right reminder stage by fixed rules, prepares the letters as Gmail drafts and sends finance one summary."
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 2959,
+      "corner_tl": "FlowPilot 04 · Payment reminders",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2959",
+      "corner_br": "Replaying 22 December, model, Sheets and Gmail live",
+      "kicker": "One morning's run",
+      "title": "Eight invoices, *one pass*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "4.4",
+          "unit": "s",
+          "label": "n8n run time, from reading the sheet to the finance summary"
+        },
+        {
+          "value": "{{Build Finance Summary::drafted}}",
+          "label": "reminders prepared as Gmail drafts, none sent"
+        },
+        {
+          "value": "{{Build Finance Summary::needs_person}}",
+          "label": "invoices passed to a person: two final notices and one data problem"
+        }
+      ]
+    },
+    {
+      "type": "canvas",
+      "execution": 2959,
+      "bar": "n8n execution #2959 · test run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "Every weekday at 08:00, or by hand with a date to replay. The *green path* is the route this run took."
+        },
+        {
+          "focus": [
+            "Read and decide"
+          ],
+          "move": 1.6,
+          "hold": 8,
+          "max_zoom": 1.25,
+          "kicker": "Rules, not AI",
+          "caption": "Days overdue set the stage: *1 to 7 friendly, 8 to 14 reminder, 15 or more final notice*. A stage already sent is never repeated.",
+          "highlight": [
+            "Load Receivables",
+            "Work Out Reminder Stage"
+          ],
+          "panel": {
+            "title": "Stage per invoice",
+            "source": "Node Work Out Reminder Stage, run date {{Config::run_date}}",
+            "rows": [
+              {
+                "label": "{{Work Out Reminder Stage[2]::invoice_number}} · {{Work Out Reminder Stage[2]::reason}}",
+                "value": "{{Work Out Reminder Stage[2]::stage}}",
+                "format": "pill"
+              },
+              {
+                "label": "{{Work Out Reminder Stage[1]::invoice_number}} · {{Work Out Reminder Stage[1]::reason}}",
+                "value": "{{Work Out Reminder Stage[1]::stage}}",
+                "format": "pill"
+              },
+              {
+                "label": "{{Work Out Reminder Stage[0]::invoice_number}} · {{Work Out Reminder Stage[0]::reason}}",
+                "value": "{{Work Out Reminder Stage[0]::stage}}",
+                "format": "pill-solid"
+              },
+              {
+                "label": "{{Work Out Reminder Stage[7]::invoice_number}} · {{Work Out Reminder Stage[7]::days_overdue}} days, {{Work Out Reminder Stage[7]::currency}}",
+                "value": "{{Work Out Reminder Stage[7]::stage}}, after the {{Work Out Reminder Stage[7]::last_reminder_stage}} of {{Work Out Reminder Stage[7]::last_reminder_sent}}",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Work Out Reminder Stage",
+            "Needs a Reminder?",
+            "Build Finance Summary"
+          ],
+          "move": 1.4,
+          "hold": 7,
+          "max_zoom": 1.35,
+          "kicker": "No letter for these",
+          "caption": "Paid and not-yet-due invoices are skipped. A row with a missing email is *flagged for a person*, not guessed.",
+          "highlight": [
+            "Needs a Reminder?"
+          ],
+          "panel": {
+            "title": "Left out of the drafts",
+            "source": "Node Work Out Reminder Stage",
+            "rows": [
+              {
+                "label": "{{Work Out Reminder Stage[4]::invoice_number}} · {{Work Out Reminder Stage[4]::customer}}",
+                "value": "{{Work Out Reminder Stage[4]::reason}}"
+              },
+              {
+                "label": "{{Work Out Reminder Stage[6]::invoice_number}} · {{Work Out Reminder Stage[6]::customer}}",
+                "value": "{{Work Out Reminder Stage[6]::reason}}"
+              },
+              {
+                "label": "{{Work Out Reminder Stage[5]::invoice_number}} · {{Work Out Reminder Stage[5]::customer}}",
+                "value": "Data problem: {{Work Out Reminder Stage[5]::reason}}",
+                "format": "bad"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Needs a Reminder?",
+            "Write Reminder (AI)",
+            "OpenRouter Model (Tone)",
+            "Reminder Paragraph Schema",
+            "Assemble Reminder"
+          ],
+          "move": 1.6,
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "AI sets the tone",
+          "caption": "Claude Haiku 5.5 writes *only the opening paragraph*, in the tone of the stage. Code rejects it if it contains a single digit.",
+          "highlight": [
+            "Write Reminder (AI)"
+          ],
+          "panel": {
+            "title": "Model output",
+            "source": "Node Write Reminder (AI), schema-checked",
+            "rows": [
+              {
+                "label": "Invoice",
+                "value": "{{Work Out Reminder Stage[0]::invoice_number}} · {{Work Out Reminder Stage[0]::customer}}"
+              },
+              {
+                "label": "Stage",
+                "value": "{{Work Out Reminder Stage[0]::stage}}",
+                "format": "pill-solid"
+              },
+              {
+                "label": "Paragraph",
+                "value": "{{Write Reminder (AI)::output.paragraph}}",
+                "format": "long"
+              },
+              {
+                "label": "Numbers written by the model",
+                "value": "none"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Write Reminder (AI)",
+            "Assemble Reminder",
+            "Create Gmail Draft"
+          ],
+          "move": 1.4,
+          "hold": 10,
+          "max_zoom": 1.3,
+          "kicker": "The template adds the facts",
+          "caption": "Amount, due date, bank account and the 7-day escalation line come from the sheet and the template, *so a wrong amount is impossible*.",
+          "highlight": [
+            "Assemble Reminder"
+          ],
+          "panel": {
+            "title": "The letter",
+            "source": "Node Assemble Reminder, saved as a Gmail draft",
+            "rows": [
+              {
+                "label": "Subject",
+                "value": "{{Assemble Reminder::subject}}"
+              },
+              {
+                "label": "Body",
+                "value": "{{Assemble Reminder::body}}",
+                "format": "letter"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Create Gmail Draft",
+            "Draft Created?",
+            "Update Row"
+          ],
+          "move": 1.4,
+          "hold": 8,
+          "max_zoom": 1.35,
+          "kicker": "Never twice",
+          "caption": "The row is updated *only after the draft exists*. If Gmail fails, the invoice is retried on the next run.",
+          "highlight": [
+            "Create Gmail Draft",
+            "Update Row"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "What changed",
+            "source": "Nodes Create Gmail Draft and Update Row",
+            "rows": [
+              {
+                "title": "Five Gmail drafts saved, none sent",
+                "detail": "A person reads every reminder before it goes to the customer"
+              },
+              {
+                "title": "Sheet row updated",
+                "detail": "{{Update Row::invoice_number}}: last stage {{Update Row::last_reminder_stage}}, sent {{Update Row::last_reminder_sent}}"
+              },
+              {
+                "title": "Stage and date both recorded",
+                "detail": "The same stage is never repeated, and no invoice gets two reminders on one day"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Work Out Reminder Stage",
+            "Finance summary"
+          ],
+          "move": 1.6,
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "One email to finance",
+          "caption": "Built after every draft exists, so it can also report a draft that *failed*. Final notices wait for a person to decide on escalation.",
+          "highlight": [
+            "Build Finance Summary",
+            "Email Finance Summary"
+          ],
+          "panel": {
+            "title": "Finance summary",
+            "source": "Node Build Finance Summary, address hidden",
+            "rows": [
+              {
+                "label": "Subject",
+                "value": "{{Build Finance Summary::subject}}"
+              },
+              {
+                "label": "Needs a person",
+                "value": "Final notices FP/2026/11/031 and FP/2026/11/029: check, send, decide on escalation. FP/2026/12/009: contact email missing.",
+                "format": "long"
+              },
+              {
+                "label": "Total overdue",
+                "value": "17 350.00 PLN · 7 800.00 EUR"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 04 · Payment reminders",
+      "corner_tr": "Second run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2957",
+      "corner_br": "Same sheet, same replayed day",
+      "kicker": "Run it again",
+      "title": "The same morning, *started twice*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2957,
+      "bar": "n8n execution #2957 · second run",
+      "shots": [
+        {
+          "focus": [
+            "Read and decide",
+            "Needs a Reminder?",
+            "Finance summary"
+          ],
+          "hold": 8,
+          "max_zoom": 1.25,
+          "kicker": "Nothing sent twice",
+          "caption": "The sheet already records today's reminders, so *no draft is created and the model is never called*. Only the data problem is still open.",
+          "highlight": [
+            "Work Out Reminder Stage",
+            "Needs a Reminder?"
+          ],
+          "panel": {
+            "title": "Second run",
+            "source": "Nodes Work Out Reminder Stage and Build Finance Summary",
+            "rows": [
+              {
+                "label": "{{Work Out Reminder Stage[0]::invoice_number}}",
+                "value": "{{Work Out Reminder Stage[0]::reason}}"
+              },
+              {
+                "label": "Summary subject",
+                "value": "{{Build Finance Summary::subject}}"
+              },
+              {
+                "label": "AI calls",
+                "value": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 04 · Payment reminders",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "Reminders finance can *sign off on*",
+      "size": "medium",
+      "points": [
+        {
+          "title": "Rules for anything exact",
+          "text": "Stages, dates and amounts are plain code. The model only sets the tone."
+        },
+        {
+          "title": "AI output is checked",
+          "text": "A paragraph with a digit, or one too short or too long, is replaced by a fixed template."
+        },
+        {
+          "title": "Never twice",
+          "text": "Stage and date are written back only after the draft exists."
+        },
+        {
+          "title": "A person stays in charge",
+          "text": "Reminders are Gmail drafts, and final notices are escalated by finance, not by the workflow."
+        }
+      ]
+    }
+  ]
+}
