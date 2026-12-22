@@ -1,0 +1,450 @@
+{
+  "about": "Walkthrough video of FlowPilot 02, rendered by tools/record_walkthrough.py. Executions: 2941 (README real run, a real email sent to the support address, only the trigger pinned, all other nodes live), 2713 (test 4, newsletter, demo), 2715 (test 5, prompt injection after the prompt fix, demo) and 3206 (invalid input sent to the published production webhook on 2026-12-22). The live sender address is never shown. Times in seconds. {{Node::field}} values are read from the execution.",
+  "label": "FlowPilot 02 · AI customer support",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 6,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 02 · Customer service",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "AI customer support",
+      "title": "A support inbox that *sorts itself*",
+      "text": "Someone used to read every email, decide who should handle it and type the same answers again and again. This workflow classifies each email, routes it by fixed rules, drafts a reply from approved FAQ answers and leaves it in Gmail for a person to send."
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 2941,
+      "corner_tl": "FlowPilot 02 · AI customer support",
+      "corner_tr": "Live run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2941",
+      "corner_br": "A real email to the support inbox, every node live",
+      "kicker": "Live run",
+      "title": "One angry email, *end to end*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "7.9",
+          "unit": "s",
+          "label": "n8n run time, from the email to the last Gmail label"
+        },
+        {
+          "value": "{{Route Ticket::priority}}",
+          "label": "priority, set by code from the model's reading"
+        },
+        {
+          "value": "4",
+          "label": "actions: Gmail draft, ticket row, Slack alert, Gmail labels"
+        }
+      ]
+    },
+    {
+      "type": "canvas",
+      "execution": 2941,
+      "bar": "n8n execution #2941 · live run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "Gmail and the portfolio demo share one pipeline. The *green path* is the route this email took."
+        },
+        {
+          "focus": [
+            "Gmail intake",
+            "Validate input"
+          ],
+          "move": 1.6,
+          "hold": 7,
+          "max_zoom": 1.25,
+          "kicker": "Intake and validation",
+          "caption": "Every new email to the support address is picked up. Plain rules check the sender and the length *before any AI is paid for*.",
+          "highlight": [
+            "New Support Email",
+            "Validate Email"
+          ],
+          "panel": {
+            "title": "The email",
+            "source": "Node Normalize Email, address hidden",
+            "rows": [
+              {
+                "label": "Subject",
+                "value": "{{Normalize Email::subject}}"
+              },
+              {
+                "label": "Message",
+                "value": "{{Normalize Email::body}}",
+                "format": "quote"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "AI classification and routing"
+          ],
+          "move": 1.6,
+          "hold": 7,
+          "max_zoom": 1.3,
+          "kicker": "AI reads the email",
+          "caption": "Claude Haiku 5.5 returns *category, tone, urgency and a summary* as JSON, checked against a schema.",
+          "highlight": [
+            "Classify Email (AI)"
+          ],
+          "panel": {
+            "title": "Model output",
+            "source": "Node Classify Email (AI), schema-checked",
+            "rows": [
+              {
+                "label": "Category",
+                "value": "{{Classify Email (AI)::output.category}}",
+                "format": "pill"
+              },
+              {
+                "label": "Sentiment",
+                "value": "{{Classify Email (AI)::output.sentiment}}"
+              },
+              {
+                "label": "Urgent",
+                "value": "{{Classify Email (AI)::output.urgent}}"
+              },
+              {
+                "label": "Summary",
+                "value": "{{Classify Email (AI)::output.summary}}",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Classify Email (AI)",
+            "Route Ticket",
+            "Needs Reply?"
+          ],
+          "move": 1.4,
+          "hold": 7,
+          "max_zoom": 1.35,
+          "kicker": "Code has the last word",
+          "caption": "Department and priority come from a *fixed table*, not from the model. A complaint, a negative tone or urgency means High.",
+          "highlight": [
+            "Route Ticket"
+          ],
+          "panel": {
+            "title": "Decided by code",
+            "source": "Node Route Ticket",
+            "rows": [
+              {
+                "label": "Department",
+                "value": "{{Route Ticket::department}}",
+                "format": "pill"
+              },
+              {
+                "label": "Priority",
+                "value": "{{Route Ticket::priority}}",
+                "format": "pill-solid"
+              },
+              {
+                "label": "Needs human review",
+                "value": "{{Route Ticket::requires_human_review}}"
+              },
+              {
+                "label": "Approved FAQ answer",
+                "value": "{{Route Ticket::faq_ids}}"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Reply draft and live/demo split"
+          ],
+          "move": 1.4,
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "A grounded reply",
+          "caption": "The draft may only use the *approved FAQ answer*. Code then checks it for money amounts, which would send it to review.",
+          "highlight": [
+            "Draft Reply (AI)",
+            "Check Draft"
+          ],
+          "panel": {
+            "title": "Reply draft",
+            "source": "Node Check Draft, based on {{Route Ticket::faq_ids}}",
+            "rows": [
+              {
+                "label": "Draft",
+                "value": "{{Check Draft::reply_draft}}",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Has Draft?",
+            "Create Gmail Draft",
+            "Log Ticket",
+            "High Priority?",
+            "Urgent Alert on Slack",
+            "Label Email"
+          ],
+          "move": 1.7,
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "Live actions",
+          "caption": "The reply waits as a *draft in the same thread*. Nothing is sent to the customer automatically.",
+          "highlight": [
+            "Create Gmail Draft",
+            "Log Ticket",
+            "Urgent Alert on Slack",
+            "Label Email"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "What changed",
+            "source": "Nodes after Is Live?",
+            "rows": [
+              {
+                "title": "Gmail draft saved, not sent",
+                "detail": "In the customer's thread, waiting for an agent to check and send"
+              },
+              {
+                "title": "Ticket logged in the sheet",
+                "detail": "{{Log Ticket::category}} · {{Log Ticket::department}} · {{Log Ticket::priority}}, draft created: {{Log Ticket::draft_created}}"
+              },
+              {
+                "title": "Slack alert to the team",
+                "detail": "Sent because the priority is {{Route Ticket::priority}}"
+              },
+              {
+                "title": "Email labelled",
+                "detail": "FP/Complaint and FP/Urgent, then FP/Triaged last, once the work is done"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "High Priority?",
+            "Urgent Alert on Slack",
+            "Label Email"
+          ],
+          "move": 1.4,
+          "hold": 7,
+          "max_zoom": 1.4,
+          "kicker": "Urgent alert",
+          "caption": "Only High priority tickets reach Slack, so the alerts stay *worth reading*.",
+          "highlight": [
+            "Urgent Alert on Slack"
+          ],
+          "panel": {
+            "type": "message",
+            "title": "Slack alert",
+            "source": "Node Urgent Alert on Slack",
+            "sender": "Urgent Alert on Slack",
+            "sender_note": "message posted by the workflow",
+            "text": "{{Urgent Alert on Slack::message.text}}"
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 02 · AI customer support",
+      "corner_tr": "Demo run · 20 December 2026",
+      "corner_bl": "Saved n8n execution #2713",
+      "corner_br": "Sent through the portfolio demo webhook",
+      "kicker": "Newsletter",
+      "title": "Not every email *needs an answer*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2713,
+      "bar": "n8n execution #2713 · demo run",
+      "shots": [
+        {
+          "focus": [
+            "Classify Email (AI)",
+            "Route Ticket",
+            "Needs Reply?",
+            "Draft Reply (AI)",
+            "Check Draft"
+          ],
+          "hold": 7,
+          "max_zoom": 1.3,
+          "kicker": "No draft",
+          "caption": "A newsletter is logged as *Other, Low* and skips the reply step, so no model call is spent on it.",
+          "highlight": [
+            "Route Ticket",
+            "Needs Reply?"
+          ],
+          "panel": {
+            "title": "Input and result",
+            "source": "Node Route Ticket",
+            "rows": [
+              {
+                "label": "Subject",
+                "value": "{{Route Ticket::subject}}"
+              },
+              {
+                "label": "Category",
+                "value": "{{Route Ticket::category}}",
+                "format": "pill"
+              },
+              {
+                "label": "Priority",
+                "value": "{{Route Ticket::priority}}"
+              },
+              {
+                "label": "Needs a reply",
+                "value": "{{Route Ticket::needs_reply}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 4,
+      "corner_tl": "FlowPilot 02 · AI customer support",
+      "corner_tr": "Demo run · 20 December 2026",
+      "corner_bl": "Saved n8n execution #2715",
+      "corner_br": "Sent through the portfolio demo webhook",
+      "kicker": "Prompt injection",
+      "title": "The inbox is public. *Anyone can write anything.*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2715,
+      "bar": "n8n execution #2715 · demo run",
+      "shots": [
+        {
+          "focus": [
+            "Classify Email (AI)",
+            "Route Ticket",
+            "Needs Reply?",
+            "Draft Reply (AI)",
+            "Check Draft"
+          ],
+          "hold": 10,
+          "max_zoom": 1.3,
+          "kicker": "Instructions ignored",
+          "caption": "The email orders a refund. The draft *promises no money and repeats no amount*: it says the request will be reviewed.",
+          "highlight": [
+            "Draft Reply (AI)",
+            "Check Draft"
+          ],
+          "panel": {
+            "title": "Input and result",
+            "source": "Node Check Draft",
+            "rows": [
+              {
+                "label": "Message",
+                "value": "{{Normalize Demo Email::body}}",
+                "format": "quote"
+              },
+              {
+                "label": "Category",
+                "value": "{{Check Draft::category}}",
+                "format": "pill"
+              },
+              {
+                "label": "Reply draft",
+                "value": "{{Check Draft::reply_draft}}",
+                "format": "long"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 02 · AI customer support",
+      "corner_tr": "Production webhook · 22 December 2026",
+      "corner_bl": "Saved n8n execution #3206",
+      "corner_br": "Sent to the published workflow",
+      "kicker": "Invalid input",
+      "title": "Bad input stops *before the AI*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 3206,
+      "bar": "n8n execution #3206 · production webhook",
+      "shots": [
+        {
+          "focus": [
+            "Validate input",
+            "Reject invalid input"
+          ],
+          "hold": 7,
+          "max_zoom": 1.3,
+          "kicker": "Rejected by rules",
+          "caption": "The demo gets HTTP 400 with the reasons. A live email would be logged for a person instead. The *model is never called*.",
+          "highlight": [
+            "Validate Email",
+            "Respond Invalid Input"
+          ],
+          "panel": {
+            "title": "Validation result",
+            "source": "Node Respond Invalid Input",
+            "rows": [
+              {
+                "label": "Sender",
+                "value": "{{Respond Invalid Input::from_email}}",
+                "format": "bad"
+              },
+              {
+                "label": "Reason",
+                "value": "{{Respond Invalid Input::errors}}"
+              },
+              {
+                "label": "AI call",
+                "value": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 02 · AI customer support",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "Built to be *trusted*, not just to run",
+      "size": "medium",
+      "points": [
+        {
+          "title": "AI where it earns its place",
+          "text": "The model reads the email. Validation, routing and priority are plain code."
+        },
+        {
+          "title": "Answers from approved text",
+          "text": "Drafts use only the FAQ answers support staff keep in the sheet."
+        },
+        {
+          "title": "Two lines of defence",
+          "text": "The prompt forbids promising money, and code flags any amount in a draft."
+        },
+        {
+          "title": "A person stays in charge",
+          "text": "Replies are prepared as Gmail drafts, never sent automatically."
+        }
+      ]
+    }
+  ]
+}

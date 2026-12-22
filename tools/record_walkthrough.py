@@ -147,6 +147,7 @@ OVERLAY_CSS = """
 .fp-msg .ts { color: #5c5650; font-size: 15px; }
 .fp-msg .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%;
   background: #3f7a5a; margin-right: 8px; vertical-align: -1px; }
+.fp-msg .dot.red { background: #a3332b; }
 .fp-msg blockquote { margin: 6px 0; padding-left: 14px; border-left: 3px solid #e6e1d9; color: #3a352f; }
 
 /* full-frame cards */
@@ -305,7 +306,9 @@ def lookup(exec_id, node, path):
     if isinstance(v, bool) or v in ("TRUE", "FALSE"):
         return "yes" if v in (True, "TRUE") else "no"
     if isinstance(v, list):
-        return "; ".join(str(x) for x in v)
+        items = [str(x) for x in v]
+        # sentences already end in a full stop: join them with a space, not "; "
+        return (" " if all(x.endswith(".") for x in items) else "; ").join(items)
     return "" if v is None else str(v)
 
 
@@ -363,6 +366,10 @@ def value_html(row, exec_id, mask):
     return f'<div class="{cls}">{html.escape(v)}</div>'
 
 
+# Slack emoji codes drawn as a small coloured dot (no emoji font in the render)
+SLACK_DOTS = {":large_green_circle:": "", ":rotating_light:": "red"}
+
+
 def message_html(panel, exec_id, mask):
     # Slack text is already escaped (&amp; &lt; &gt;): unescape, then escape once for HTML
     raw = fill(panel["text"], exec_id, mask)
@@ -370,7 +377,8 @@ def message_html(panel, exec_id, mask):
     for ln in raw.split("\n"):
         quote = ln.startswith("&gt;")
         t = html.escape(html.unescape(ln[4:].strip() if quote else ln))
-        t = t.replace(":large_green_circle:", '<span class="dot"></span>')
+        for code, dot in SLACK_DOTS.items():
+            t = t.replace(code, f'<span class="dot {dot}"></span>')
         t = re.sub(r"\*(.+?)\*", r"<b>\1</b>", t)
         lines.append(f"<blockquote>{t}</blockquote>" if quote else f"<div>{t}</div>")
     return (f'<div class="fp-msg" {a(0.35)}><div class="who"><div class="av">FP</div>'
