@@ -62,6 +62,8 @@ Run on 2026-12-20 with the real model (OpenRouter, Claude Haiku 5.5). Sheets, Gm
 
 **Real run, 2026-12-21** (all nodes live, only the trigger pinned with a real email sent to the support address): Complaint / Customer Care / High, negative, urgent. A row was written to `Support Tickets` with `draft_created = TRUE`, the reply draft was saved in the email's thread (not sent), the Slack alert was posted, and the email got `FP/Complaint`, `FP/Urgent` and `FP/Triaged`.
 
+**Production webhook, 2026-12-22** (workflow published, requests sent to the production URL with the `X-FlowPilot-Secret` header): "Where is order 48213?" from a random `visitor-xxxx@demo.example.com` sender returned HTTP 200 in 3.8 s with Order / Operations / Medium, neutral, a draft based on FAQ-03/04, and a `mode = demo` row in `Support Tickets` with the sender masked (`v***@demo.example.com`). An invalid sender with a 2-character message returned HTTP 400 with both errors and no model call.
+
 ## Setup
 
 1. Import `workflow.json`.
