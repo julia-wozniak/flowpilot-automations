@@ -3,7 +3,7 @@
   "description": "Weekly newsletter draft: reads 6 RSS feeds, keeps the last 7 days and unused articles, Haiku picks and summarises 3 to 5, links checked, Gmail draft for marketing, used articles archived.",
   "active": false,
   "isArchived": false,
-  "versionCounter": 6,
+  "versionCounter": 7,
   "sourceWorkflowId": null,
   "nodes": [
     {
@@ -145,6 +145,8 @@
       "name": "Read Feeds",
       "type": "n8n-nodes-base.rssFeedRead",
       "typeVersion": 1.2,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
       "position": [
         720,
         100
@@ -152,15 +154,18 @@
       "parameters": {
         "url": "={{ $json.feed_url }}",
         "options": {}
-      },
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "e90b2d6e-4bdf-494f-8552-1b63f6f26209",
       "name": "Load Used Articles",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "position": [
         960,
         100
@@ -180,12 +185,7 @@
           "cachedResultUrl": ""
         },
         "options": {}
-      },
-      "executeOnce": true,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000,
-      "alwaysOutputData": true
+      }
     },
     {
       "id": "ff3f06c1-33c3-4b9e-b41e-803f2e8803d3",
@@ -239,6 +239,10 @@
       "name": "Pick and Summarise (AI)",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
       "position": [
         1680,
         0
@@ -255,11 +259,7 @@
             }
           ]
         }
-      },
-      "onError": "continueRegularOutput",
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000
+      }
     },
     {
       "id": "26d73e32-4696-4870-b018-ab16865754e9",
@@ -268,7 +268,7 @@
       "typeVersion": 1,
       "position": [
         1640,
-        120
+        220
       ],
       "parameters": {
         "model": "={{ $(\"Config\").first().json.ai_model }}",
@@ -288,7 +288,7 @@
       "typeVersion": 1.3,
       "position": [
         1800,
-        120
+        220
       ],
       "parameters": {
         "schemaType": "manual",
@@ -328,6 +328,9 @@
       "name": "Create Gmail Draft",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "position": [
         2480,
         0
@@ -341,10 +344,7 @@
         "options": {
           "sendTo": "={{ $json.to }}"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      }
     },
     {
       "id": "edd9ecfd-06f0-4068-82c2-3112c4f4136a",
@@ -365,6 +365,9 @@
       "name": "Archive Used Articles",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "position": [
         2960,
         0
@@ -454,19 +457,19 @@
         "options": {
           "cellFormat": "RAW"
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      }
     },
     {
       "id": "4dcbaa8c-6fcc-47f8-b377-19f79d269660",
       "name": "Email Marketing: No Issue",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
       "position": [
         1680,
-        300
+        420
       ],
       "parameters": {
         "resource": "message",
@@ -478,10 +481,7 @@
         "options": {
           "appendAttribution": false
         }
-      },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 5000
+      }
     }
   ],
   "connections": {
