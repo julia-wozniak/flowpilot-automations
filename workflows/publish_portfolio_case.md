@@ -29,6 +29,9 @@
 - Pass on only what the page shows (score, priority, category, summary, review flag). Next-step texts and lead IDs from n8n stay on the server; the page writes its own steps in EN and PL.
 - The secret in `.env`, in the n8n credential `X-FlowPilot-Secret` and in Vercel must be the same value. n8n answers 403 "Authorization data is wrong!" when they differ; this happened on the first 01 demo (2026-12-22). n8n cannot show a credential's value, so set it from `.env` rather than guess.
 - First implementation: `src/routes/api/demo/lead-management.ts` and `src/components/portfolio/LeadDemo.tsx` in the site repo. Copy them for 02 and 03.
+- The n8n workflow must be **active** before the production webhook exists: an inactive workflow answers 404 "webhook not registered". 03 was still inactive when its site page was built (2026-12-23). Activating also starts the live trigger (Drive, Gmail), so check what it watches first.
+- Test the page against a local mock of the webhook before spending model calls: run the dev server with `FLOWPILOT_N8N_BASE_URL` pointing at a small server that replays `sample-data/example-demo-response.json`. Check real run times in the n8n executions list before changing the 30 s timeout (03: 5 to 6 s, PDF reading included).
+- 03 takes no visitor input at all: the page sends one of four sample names from an allow-list, and the PDFs are served from the site's `public/assets/invoice-samples/` so visitors can open what the model reads.
 
 ## Before pushing
 
