@@ -1,0 +1,451 @@
+{
+  "about": "Walkthrough video of FlowPilot 03, rendered by tools/record_walkthrough.py. Executions: 2952 (README test 4, first drop of sample-valid.pdf into the Drive inbox, only the trigger pinned, every other node live), 2953 (the same PDF dropped again: duplicate, review row and accounts payable email), 3228 (sample-wrong-total sent from the live portfolio site on 2026-12-23, through the published production webhook), 3227 (sample-scan to the production webhook on 2026-12-23) and 2954 (test 5, delivery note, demo). Drive file IDs, links and the accounts payable address are never shown. Times in seconds. {{Node::field}} values are read from the execution.",
+  "label": "FlowPilot 03 · AI invoice processing",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 6,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 03 · Accounts payable",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "AI invoice processing",
+      "title": "Invoices that *check themselves*",
+      "text": "Someone used to retype every supplier invoice into a register, and wrong totals or invoices entered twice surfaced at month-end. This workflow has the model read each PDF, checks every number in code, and puts anything that does not add up in front of a person."
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 2952,
+      "corner_tl": "FlowPilot 03 · AI invoice processing",
+      "corner_tr": "Live run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2952",
+      "corner_br": "A PDF dropped into the Drive inbox, every node live",
+      "kicker": "Live run",
+      "title": "One supplier invoice, *end to end*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "4.4",
+          "unit": "s",
+          "label": "n8n run time, from the new file to the register row"
+        },
+        {
+          "value": "10",
+          "label": "fields read from the PDF by Claude Sonnet"
+        },
+        {
+          "value": "8",
+          "label": "checks run in plain code before anything is registered"
+        }
+      ]
+    },
+    {
+      "type": "canvas",
+      "execution": 2952,
+      "bar": "n8n execution #2952 · live run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "The Drive folder and the portfolio demo share one pipeline. The *green path* is the route this invoice took."
+        },
+        {
+          "focus": [
+            "New Invoice in Drive",
+            "Normalize Drive File",
+            "Config",
+            "Is PDF?"
+          ],
+          "move": 1.6,
+          "hold": 6,
+          "max_zoom": 1.3,
+          "kicker": "Intake",
+          "caption": "Every new file in the invoices folder is picked up. Anything that is *not a PDF is ignored* before a model is paid for.",
+          "highlight": [
+            "New Invoice in Drive",
+            "Is PDF?"
+          ],
+          "panel": {
+            "title": "The file",
+            "source": "Node Prepare AI Request, Drive link hidden",
+            "rows": [
+              {
+                "label": "File",
+                "value": "{{Prepare AI Request::file_name}}"
+              },
+              {
+                "label": "Size",
+                "value": "{{Prepare AI Request::file_mb}} MB"
+              },
+              {
+                "label": "Model",
+                "value": "{{Prepare AI Request::ai_model}}",
+                "format": "pill"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Read the PDF"
+          ],
+          "move": 1.6,
+          "hold": 8,
+          "max_zoom": 1.25,
+          "kicker": "The model only reads",
+          "caption": "The PDF goes to Claude Sonnet *as a file*, so scans need no OCR step. It is told to copy what is printed and *calculate nothing*.",
+          "highlight": [
+            "Prepare AI Request",
+            "Extract Invoice Data (AI)"
+          ],
+          "panel": {
+            "title": "Model output",
+            "source": "Node Validate Invoice, schema-checked JSON",
+            "rows": [
+              {
+                "label": "Invoice number",
+                "value": "{{Validate Invoice::invoice.invoice_number}}"
+              },
+              {
+                "label": "Supplier",
+                "value": "{{Validate Invoice::invoice.supplier}}"
+              },
+              {
+                "label": "Supplier NIP",
+                "value": "{{Validate Invoice::invoice.supplier_nip}}"
+              },
+              {
+                "label": "Issue and due date",
+                "value": "{{Validate Invoice::invoice.invoice_date}} → {{Validate Invoice::invoice.due_date}}"
+              },
+              {
+                "label": "Net, VAT, gross",
+                "value": "2400.00 + 552.00 = 2952.00 PLN"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Check in code"
+          ],
+          "move": 1.6,
+          "hold": 8,
+          "max_zoom": 1.25,
+          "kicker": "Code checks every number",
+          "caption": "Sums, VAT rate, dates, the NIP checksum and currency are *exact rules*, then the register is searched for the same invoice.",
+          "highlight": [
+            "Validate Invoice",
+            "Check Duplicate"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "All checks passed",
+            "source": "Nodes Validate Invoice and Check Duplicate",
+            "rows": [
+              {
+                "title": "Net + VAT = gross",
+                "detail": "{{Validate Invoice::checks.3.detail}}"
+              },
+              {
+                "title": "Net × rate = VAT",
+                "detail": "{{Validate Invoice::checks.4.detail}}"
+              },
+              {
+                "title": "Due date after issue date",
+                "detail": "{{Validate Invoice::checks.2.detail}}"
+              },
+              {
+                "title": "Supplier NIP checksum",
+                "detail": "{{Validate Invoice::checks.6.detail}}"
+              },
+              {
+                "title": "Not a duplicate",
+                "detail": "No live row with the same number and supplier NIP"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Live: register or review"
+          ],
+          "move": 1.6,
+          "hold": 7,
+          "max_zoom": 1.3,
+          "kicker": "Registered",
+          "caption": "A valid, new invoice goes straight into the register. *Nobody retyped anything.*",
+          "highlight": [
+            "Valid and New?",
+            "Register Invoice"
+          ],
+          "panel": {
+            "title": "Register row",
+            "source": "Node Register Invoice, Google Sheets",
+            "rows": [
+              {
+                "label": "Invoice",
+                "value": "{{Register Invoice::invoice_number}}"
+              },
+              {
+                "label": "Supplier",
+                "value": "{{Register Invoice::supplier}}"
+              },
+              {
+                "label": "Status",
+                "value": "{{Register Invoice::validation_status}}",
+                "format": "pill-solid"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 4,
+      "corner_tl": "FlowPilot 03 · AI invoice processing",
+      "corner_tr": "Production webhook · 23 December 2026",
+      "corner_bl": "Saved n8n execution #3228",
+      "corner_br": "Sent from the live demo on the portfolio site",
+      "kicker": "Wrong total",
+      "title": "The model copies the mistake. *The code catches it.*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 3228,
+      "bar": "n8n execution #3228 · production webhook",
+      "shots": [
+        {
+          "focus": [
+            "Extract Invoice Data (AI)",
+            "Validate Invoice",
+            "Load Invoice Register",
+            "Check Duplicate"
+          ],
+          "hold": 10,
+          "max_zoom": 1.3,
+          "kicker": "Needs review",
+          "caption": "The printed gross is 18.00 too low. The model returned it *as printed, without fixing it*, so the sum check could flag it.",
+          "highlight": [
+            "Validate Invoice"
+          ],
+          "panel": {
+            "title": "Read and checked",
+            "source": "Node Validate Invoice",
+            "rows": [
+              {
+                "label": "Invoice",
+                "value": "{{Validate Invoice::invoice.invoice_number}}"
+              },
+              {
+                "label": "Printed gross",
+                "value": "2257.50 PLN"
+              },
+              {
+                "label": "Net + VAT = gross",
+                "value": "{{Validate Invoice::checks.3.detail}}",
+                "format": "bad"
+              },
+              {
+                "label": "Other 7 checks",
+                "value": "passed"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 03 · AI invoice processing",
+      "corner_tr": "Production webhook · 23 December 2026",
+      "corner_bl": "Saved n8n execution #3227",
+      "corner_br": "Image-only PDF, rotated, with noise",
+      "kicker": "Scanned copy",
+      "title": "A scan takes *the same path*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 3227,
+      "bar": "n8n execution #3227 · production webhook",
+      "shots": [
+        {
+          "focus": [
+            "Prepare AI Request",
+            "Extract Invoice Data (AI)",
+            "Validate Invoice"
+          ],
+          "hold": 7,
+          "max_zoom": 1.3,
+          "kicker": "No OCR step",
+          "caption": "The PDF has *no text layer at all*. Every field was read from the image, with an 8% VAT rate, and every check passed.",
+          "highlight": [
+            "Extract Invoice Data (AI)"
+          ],
+          "panel": {
+            "title": "Read from the image",
+            "source": "Node Validate Invoice",
+            "rows": [
+              {
+                "label": "Supplier",
+                "value": "{{Validate Invoice::invoice.supplier}}"
+              },
+              {
+                "label": "Invoice",
+                "value": "{{Validate Invoice::invoice.invoice_number}}"
+              },
+              {
+                "label": "Net, VAT, gross",
+                "value": "640.00 + 51.20 = 691.20 PLN"
+              },
+              {
+                "label": "VAT rate",
+                "value": "{{Validate Invoice::invoice.vat_rate}}%"
+              },
+              {
+                "label": "Result",
+                "value": "{{Check Duplicate::status}}",
+                "format": "pill-solid"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 03 · AI invoice processing",
+      "corner_tr": "Live run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2953",
+      "corner_br": "The same PDF dropped into the inbox again",
+      "kicker": "Duplicate",
+      "title": "The same invoice *never goes in twice*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2953,
+      "bar": "n8n execution #2953 · live run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": [
+            "Check Duplicate",
+            "Is Live?",
+            "Live: register or review"
+          ],
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "To a person",
+          "caption": "Same number, same supplier NIP as row 7. The invoice is kept as *Needs review* and accounts payable get an email. Nothing is dropped silently.",
+          "highlight": [
+            "Check Duplicate",
+            "Send to Review",
+            "Email Accounts Payable"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "What changed",
+            "source": "Nodes Send to Review and Email Accounts Payable",
+            "rows": [
+              {
+                "title": "Register row, status {{Send to Review::validation_status}}",
+                "detail": "{{Send to Review::validation_errors}}"
+              },
+              {
+                "title": "Email to accounts payable",
+                "detail": "The problems, the key fields and a link to the PDF, so a person decides"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 03 · AI invoice processing",
+      "corner_tr": "Demo run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2954",
+      "corner_br": "A delivery note sent in by mistake",
+      "kicker": "Not an invoice",
+      "title": "When it is not an invoice, *it says so*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2954,
+      "bar": "n8n execution #2954 · demo run",
+      "shots": [
+        {
+          "focus": [
+            "Extract Invoice Data (AI)",
+            "Validate Invoice",
+            "Load Invoice Register",
+            "Check Duplicate"
+          ],
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "Null, not a guess",
+          "caption": "On a warehouse delivery note the model returns *null* for the missing fields instead of inventing them, and the checks send it to review.",
+          "highlight": [
+            "Validate Invoice"
+          ],
+          "panel": {
+            "title": "Validation result",
+            "source": "Node Validate Invoice",
+            "rows": [
+              {
+                "label": "Document is an invoice",
+                "value": "{{Validate Invoice::checks.0.detail}}",
+                "format": "bad"
+              },
+              {
+                "label": "Required fields",
+                "value": "{{Validate Invoice::checks.1.detail}}",
+                "format": "bad"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 03 · AI invoice processing",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "The model reads. *Code decides.*",
+      "size": "medium",
+      "points": [
+        {
+          "title": "AI where it earns its place",
+          "text": "Claude Sonnet reads text PDFs and scans. Every number is then checked by plain code."
+        },
+        {
+          "title": "Copy, never correct",
+          "text": "The prompt forbids fixing totals, so a wrong invoice stays visibly wrong."
+        },
+        {
+          "title": "No duplicates",
+          "text": "Invoice number plus supplier NIP is looked up in the register before every entry."
+        },
+        {
+          "title": "A person stays in charge",
+          "text": "Anything that does not add up goes to accounts payable with the reason."
+        }
+      ]
+    }
+  ]
+}
