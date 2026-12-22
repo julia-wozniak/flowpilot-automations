@@ -25,6 +25,10 @@
 - The n8n webhook URL and secret live only in Vercel environment variables (`FLOWPILOT_N8N_BASE_URL`, `FLOWPILOT_DEMO_SECRET`), never in the browser bundle (no `VITE_` prefix).
 - The server route enforces: input length limits, a honeypot field, a per-IP rate limit, a 30 second timeout, and a friendly error message.
 - The n8n workflow receives `mode: "demo"`: it returns the result through Respond to Webhook, logs to the Sheet, and sends no email or Slack message to anyone.
+- Never send a visitor's own email to n8n. The demo path still runs the duplicate lookup against the real sheet, so a visitor could type someone's address and learn whether they ever wrote. The server route sends a random `visitor-xxxx@demo.example.com` instead, and the page does not ask for an email.
+- Pass on only what the page shows (score, priority, category, summary, review flag). Next-step texts and lead IDs from n8n stay on the server; the page writes its own steps in EN and PL.
+- The secret in `.env`, in the n8n credential `X-FlowPilot-Secret` and in Vercel must be the same value. n8n answers 403 "Authorization data is wrong!" when they differ; this happened on the first 01 demo (2026-12-22). n8n cannot show a credential's value, so set it from `.env` rather than guess.
+- First implementation: `src/routes/api/demo/lead-management.ts` and `src/components/portfolio/LeadDemo.tsx` in the site repo. Copy them for 02 and 03.
 
 ## Before pushing
 
