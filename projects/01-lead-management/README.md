@@ -12,7 +12,7 @@ Enquiries arrive through the website form. Someone copies each one into the CRM 
 ![The workflow in n8n](screenshots/workflow-canvas.png)
 
 Two entry points share one pipeline:
-- **Tally Form Submitted (live):** the real website form.
+- **Tally Form Submitted (live):** the real website form. `Acknowledge Tally` answers Tally with HTTP 200 at once, so Tally does not wait for the AI call, and the flow carries on.
 - **Portfolio Demo Request (demo):** the portfolio site sends the same fields as JSON, protected by a secret header. The demo runs the same checks and the same AI scoring, answers the website with the result and changes nothing else.
 
 1. **Normalises the input.** Tally sends a list of labelled fields, and its dropdowns send option IDs, which are mapped back to their text. Both entry points end up with the same fields: name, email, company, industry, company size, message.
@@ -50,13 +50,13 @@ Two entry points share one pipeline:
 | Duplicate check by email | A returning lead updates the existing row and is marked `Re-engaged`, which is useful for sales and keeps the CRM clean. |
 | Confirmation as a draft, not sent | Anything that leaves the company is approved by a person. |
 | Slack only for High priority | An alert for every enquiry would soon be ignored. |
-| HubSpot and Slack continue on error | If HubSpot is down or not connected, the lead still lands in the sheet (with an empty `crm_id`), the draft is made and sales are alerted. A lead is never lost because of a side system. |
+| HubSpot and Slack continue on error | If HubSpot is down or not connected, the lead still lands in the sheet, the draft is made and sales are alerted. The row's status gets "(HubSpot sync failed)" and the Slack alert says to add the contact by hand. A lead is never lost because of a side system. |
 | Demo masks the email in its log row | The demo is public. Its rows show what came in without storing a stranger's address in full. |
 | `reasoningEffort: low` and `maxTokens: 1000` | Haiku 5.5 reasons before it answers, and that reasoning counts against the token limit. With a lower limit the answer was cut off (see Tests). |
 
 ## Nodes
 
-`Tally Form Submitted` → `Normalize Tally Lead` → `Config`
+`Tally Form Submitted` → `Acknowledge Tally` → `Normalize Tally Lead` → `Config`
 `Portfolio Demo Request` → `Normalize Demo Lead` → `Config`
 
 → `Validate Lead` → `Is Input Valid?`
@@ -87,8 +87,11 @@ Run on 2026-12-20. Cases with a real model call used OpenRouter with Claude Haik
 | 7 | HubSpot credential missing | Lead still saved | Pass: the lead was saved in the sheet |
 | 8 | Clear high-fit lead through the demo webhook (real model) | High, Customer Support Automation | Pass: 88/100, High, Customer Support Automation |
 | 9 | Live run, 2026-12-22: Tally body pinned on the trigger, every other node real | Sheet row, HubSpot contact, Gmail draft, Slack alert | Pass on the second run: 88/100, High. HubSpot contact created with the score, category and summary in its message field, its ID stored as `crm_id` in the sheet and shown in the Slack alert. The first run failed at HubSpot with "Authorization failed" because the n8n credential was the old API-key type. It went on as designed, with an empty `crm_id`. |
+| 10 | HubSpot fails (HubSpot and AI output pinned, sheet, Gmail and Slack real), 2026-12-22 | Failure visible to sales | Pass: status `New (HubSpot sync failed)` in the sheet, Slack alert ends with "HubSpot sync failed, add the contact by hand" |
+| 11 | End to end, 2026-12-22: the published Tally form filled in a browser, workflow published, nothing pinned | Same as test 9, started by Tally | Pass on the second run: all six fields read, the dropdown included, 88/100, High, HubSpot contact, sheet row, draft and Slack alert in about 5 seconds. The first run failed at the trigger (see below). |
 
-The first runs found one problem, fixed:
+The tests found two problems, both fixed:
+- **The published Tally webhook refused every submission** with "Unused Respond to Webhook node found in the workflow". The trigger answered at once, but the demo's Respond nodes are reachable from it through the shared pipeline, and n8n rejects that mix. Runs with pinned data skip this check, so only test 11 found it. The trigger now waits for a Respond node, and the new `Acknowledge Tally` node answers 200 straight away. This error stops the run before it starts, so the error handler does not see it.
 - **The model's answer was cut off.** Haiku 5.5 reasons before it answers, and the reasoning used up the output token limit. `Check AI Output` caught the missing values and flagged the lead, so nothing wrong reached the CRM. Now `reasoningEffort` is `low` and `maxTokens` is 1000. Test 6 was then run again on the real model and passed, together with tests 4 and 8.
 
 Examples:
@@ -105,7 +108,7 @@ Examples:
    - Header Auth for the demo webhook: header `X-FlowPilot-Secret`, value of your choice
 3. Create a `Leads` tab with the header from `sample-data/sheet-leads.csv`. Set the sheet ID in `Config` and in the Sheets nodes.
 4. In `Config`, set `slack_channel_id` and optionally `ai_model`. Set the same channel in `Notify Sales on Slack`.
-5. In Tally, add a webhook to the production URL of `Tally Form Submitted`. The form needs fields labelled Name, Email, Company, Industry, Company size and Message. Matching is by label, case-insensitive.
+5. In Tally, add a webhook to the production URL of `Tally Form Submitted` and publish both the form and the workflow. The form needs fields labelled Name, Email, Company, Industry, Company size and Message. Matching is by label, case-insensitive.
 6. To try the demo path, POST one of the inputs from `sample-data/test-cases.json` to `Portfolio Demo Request` with the secret header.
 
 ## Limitations
@@ -114,4 +117,4 @@ Examples:
 - The score is based only on what the form says. The workflow does not look the company up anywhere, so a short message from a large company can score low.
 - Two submissions from one email within seconds can both be treated as new, because the second one starts before the first row is written.
 - English prompt and English confirmation. Enquiries in other languages are classified, but the confirmation draft is in English.
-- If HubSpot fails, the lead is in the sheet but not in HubSpot until someone syncs it. The sheet row shows this only as an empty `crm_id`.
+- If HubSpot fails, the lead is in the sheet but not in HubSpot until someone adds it. There is no automatic retry: the status and the Slack alert tell sales to do it by hand.
