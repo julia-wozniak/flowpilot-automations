@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowPilot Solutions (website mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--muted:#4a4a4a;--line:#e3e3e3;--mint:#b8f5d0;--mint-ink:#0b5a33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.note{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0}
+.logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;text-decoration:none}
+nav ul{display:flex;gap:24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{text-decoration:none;color:var(--muted)}
+nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:#333}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:focus-visible{outline:3px solid #0d7680;outline-offset:2px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));min-height:440px}
+.hero .copy{padding:72px 24px 72px max(24px,calc((100vw - 1180px)/2 + 24px));display:flex;flex-direction:column;justify-content:center;gap:22px}
+.hero h1{font-size:clamp(36px,5vw,52px);max-width:14ch}
+.hero p{font-size:18px;color:var(--muted);max-width:46ch;margin:0}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .field{background:var(--mint);display:flex;align-items:center;justify-content:center;padding:48px 24px}
+.flow{display:grid;gap:10px;width:min(100%,380px)}
+.step{background:#fff;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-weight:500}
+.step span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px "Space Grotesk",sans-serif}
+.step small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+section{padding:64px 0}
+#how{padding-top:0}
+section h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:12px}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 36px}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.svc{border-top:2px solid var(--ink);padding-top:16px}
+.svc h3{font-size:19px;margin-bottom:6px}
+.svc p{margin:0;color:var(--muted);font-size:15px}
+#contact{background:#f6f6f4}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:48px;align-items:start}
+.contact ul{padding-left:18px;color:var(--muted);margin:0}
+.contact li{margin-bottom:8px}
+.formbox{background:#fff;border-radius:16px;padding:28px;border:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div class="note">Website mockup for a fictional company. The contact form is real: it sends the enquiry to the FlowPilot 01 Lead Management workflow in n8n.</div>
+
+<header>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="logo" href="#">FlowPilot Solutions</a>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#how">How we work</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="btn" type="button" data-tally-open="LD0d6O" data-tally-layout="modal" data-tally-width="560" data-tally-hide-title="1">Book a call</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="copy">
+      <h1>Automations that take the busywork off your team</h1>
+      <p>We connect the tools you already use and add AI where it saves real time: leads, support, invoices, reporting and onboarding.</p>
+      <div class="ctas">
+        <a class="btn" href="#contact">Get a quote</a>
+        <button class="btn alt" type="button" data-tally-open="LD0d6O" data-tally-layout="modal" data-tally-width="560" data-tally-hide-title="1">Book a call</button>
+      </div>
+    </div>
+    <div class="field" aria-label="What happens after you send the form">
+      <div class="flow">
+        <div class="step"><span>1</span><div>You send the form<small>Takes a minute</small></div></div>
+        <div class="step"><span>2</span><div>Your enquiry is read and sorted<small>Within seconds</small></div></div>
+        <div class="step"><span>3</span><div>The right person gets it<small>With your details in our CRM</small></div></div>
+        <div class="step"><span>4</span><div>We reply<small>A person, not a bot</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>What we automate</h2>
+      <p class="lead">Each project starts with one process that costs your team hours every week.</p>
+      <div class="services">
+        <div class="svc"><h3>Lead intake</h3><p>Website enquiries land in your CRM, scored and routed to sales.</p></div>
+        <div class="svc"><h3>Customer support</h3><p>Emails sorted by topic and urgency, with reply drafts for your team to approve.</p></div>
+        <div class="svc"><h3>Invoices</h3><p>Data read from PDF invoices, checked and logged, with exceptions flagged.</p></div>
+        <div class="svc"><h3>Reporting</h3><p>Weekly numbers collected and summarised without copy and paste.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How we work</h2>
+      <p class="lead">A short call to understand the process, a fixed-scope proposal, then a working automation in your own tools. Anything that leaves your company, such as an email to a customer, is approved by a person.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact">
+      <div>
+        <h2>Tell us what you want to automate</h2>
+        <p class="lead">Describe the process in a few sentences. We read every enquiry and reply by email.</p>
+        <ul>
+          <li>No sales script and no newsletter sign-up.</li>
+          <li>Company and size are optional.</li>
+        </ul>
+      </div>
+      <div class="formbox">
+        <iframe data-tally-src="https://tally.so/embed/LD0d6O?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1" loading="lazy" width="100%" height="620" frameborder="0" marginheight="0" marginwidth="0" title="Contact FlowPilot Solutions"></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>FlowPilot Solutions is a fictional company used for a portfolio project.</span>
+    <a href="#">Back to top</a>
+  </div>
+</footer>
+
+<script>
+{
+  const src = "https://tally.so/widgets/embed.js";
+  const load = () => {
+    if (typeof Tally !== "undefined") Tally.loadEmbeds();
+    else document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(e => { e.src = e.dataset.tallySrc; });
+  };
+  if (typeof Tally !== "undefined") load();
+  else {
+    const s = document.createElement("script");
+    s.src = src; s.onload = load; s.onerror = load;
+    document.body.appendChild(s);
+  }
+}
+</script>
+</body>
+</html>

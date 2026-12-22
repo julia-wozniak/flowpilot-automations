@@ -17,6 +17,10 @@ The form takes the place of the "Contact us" or "Get a quote" form on the compan
 | Popup | A "Book a call" button opens the form | Landing pages, pricing page |
 | Link | The form on its own page | Email signature, LinkedIn, a QR code at a trade fair |
 
+`website-mockup/index.html` shows this on a sample company page: the form embedded in the contact section and as a popup behind "Book a call". Open the file in a browser. The form in it is the live one.
+
+![The form embedded on a sample company website](screenshots/website-mockup.png)
+
 The visitor fills in six fields and sees a thank-you message. About 5 seconds later the lead is in HubSpot and the sheet, scored and prioritised, a reply waits in Gmail as a draft, and sales get a Slack alert if the lead is High priority. Nobody copies anything by hand.
 
 For a client, the same workflow works with their existing form. Most form tools (Typeform, Webflow, WordPress form plugins) can send a webhook. Only the trigger and the node that reads the fields change. Validation, AI scoring, CRM, sheet, draft and alert stay as they are.
