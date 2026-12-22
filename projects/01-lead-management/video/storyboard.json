@@ -1,0 +1,563 @@
+{
+  "about": "Walkthrough video of FlowPilot 01, rendered by tools/record_walkthrough.py. Executions: 3171 (README test 11, sent from the published Tally form, nothing pinned), 3177 (test 12, the same person again through website-mockup/index.html), 2705 (prompt injection, demo) and 2707 (invalid email, demo). The website scene types the values of 3171 into the live form and does not submit it. Times in seconds. {{Node::field}} values are read from the execution.",
+  "label": "FlowPilot 01 · Lead management",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 6,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 01 · Sales",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "Lead management",
+      "title": "Website leads, *scored and routed* on their own",
+      "text": "Enquiries used to be typed into the CRM by hand and judged by gut feeling. This workflow takes them straight from the website form, validates them, checks for duplicates, lets AI score them, then updates HubSpot, the lead sheet, Gmail and Slack."
+    },
+    {
+      "type": "website",
+      "execution": 3171,
+      "page": "website-mockup/index.html",
+      "address": "FlowPilot Solutions · website mockup",
+      "bar": "Website mockup · live Tally form",
+      "note": "The form on this page is the live one. Here it is filled in with the values from run #3171 and not sent again.",
+      "scroll_to": "#contact",
+      "scroll_offset": 40,
+      "scroll": 1.5,
+      "steps": [
+        {
+          "kicker": "The website",
+          "caption": "Enquiries start on the company website, in the *contact form*.",
+          "hold": 3.2
+        },
+        {
+          "kicker": "The form",
+          "caption": "A Tally form with six fields, placed on the page with Tally’s embed code."
+        },
+        {
+          "kicker": "Submit",
+          "caption": "One click sends it to n8n. *About five seconds later*, sales know about it.",
+          "hold": 3.2
+        }
+      ],
+      "fields": [
+        {
+          "placeholder": "Jane Doe",
+          "value": "{{Normalize Tally Lead::name}}",
+          "cps": 22
+        },
+        {
+          "placeholder": "jane@company.com",
+          "value": "{{Normalize Tally Lead::email}}",
+          "cps": 45
+        },
+        {
+          "placeholder": "Company name",
+          "value": "{{Normalize Tally Lead::company}}",
+          "cps": 24
+        },
+        {
+          "placeholder": "e.g. Consulting, E-commerce",
+          "value": "{{Normalize Tally Lead::industry}}",
+          "cps": 22
+        },
+        {
+          "combobox": "Select company size",
+          "value": "{{Normalize Tally Lead::company_size}}"
+        },
+        {
+          "placeholder": "What would you like to automate?",
+          "value": "{{Normalize Tally Lead::message}}",
+          "cps": 90,
+          "after": 0.5
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 3171,
+      "corner_tl": "FlowPilot 01 · Lead management",
+      "corner_tr": "Live run · 22 December 2026",
+      "corner_bl": "Saved n8n execution #3171",
+      "corner_br": "Sent from the published Tally form, nothing pinned",
+      "kicker": "Live run",
+      "title": "One real lead, *end to end*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "5.2",
+          "unit": "s",
+          "label": "from the form submission to the Slack alert"
+        },
+        {
+          "value": "{{Check AI Output::lead_score}}",
+          "unit": "/ 100",
+          "label": "lead score from Claude Haiku 5.5"
+        },
+        {
+          "value": "4",
+          "label": "systems updated: HubSpot, Google Sheets, Gmail and Slack"
+        }
+      ]
+    },
+    {
+      "type": "canvas",
+      "execution": 3171,
+      "bar": "n8n execution #3171 · live run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "Two entry points, one pipeline. The *green path* is the route this lead took."
+        },
+        {
+          "focus": [
+            "Tally intake",
+            "Tally Form Submitted"
+          ],
+          "move": 1.6,
+          "hold": 7.5,
+          "max_zoom": 1.25,
+          "kicker": "Intake",
+          "caption": "*Acknowledge Tally* answers at once, so Tally never waits for the AI. Code turns the labelled fields, dropdown included, into clean lead fields.",
+          "highlight": [
+            "Tally Form Submitted",
+            "Acknowledge Tally",
+            "Normalize Tally Lead"
+          ],
+          "panel": {
+            "title": "Lead from the form",
+            "source": "Node Normalize Tally Lead",
+            "rows": [
+              {
+                "label": "Name",
+                "value": "{{Normalize Tally Lead::name}}"
+              },
+              {
+                "label": "Company",
+                "value": "{{Normalize Tally Lead::company}}, {{Normalize Tally Lead::company_size}} people"
+              },
+              {
+                "label": "Message",
+                "value": "{{Normalize Tally Lead::message}}",
+                "format": "quote"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Validate input"
+          ],
+          "move": 1.6,
+          "hold": 5,
+          "kicker": "Validation",
+          "caption": "Plain rules come first: a valid email, a name, a message of 10 to 2000 characters. Junk never costs a model call.",
+          "highlight": [
+            "Validate Lead",
+            "Is Input Valid?"
+          ]
+        },
+        {
+          "focus": [
+            "AI qualification"
+          ],
+          "move": 1.6,
+          "hold": 7,
+          "kicker": "Duplicate check and AI scoring",
+          "caption": "The sheet is searched by email. Then Claude Haiku 5.5 returns *category, score and summary* as JSON.",
+          "highlight": [
+            "Find Existing Lead",
+            "Classify Lead (AI)"
+          ],
+          "panel": {
+            "title": "Model output",
+            "source": "Node Classify Lead (AI), schema-checked",
+            "rows": [
+              {
+                "label": "Category",
+                "value": "{{Classify Lead (AI)::output.category}}",
+                "format": "pill"
+              },
+              {
+                "label": "Lead score",
+                "value": "{{Classify Lead (AI)::output.lead_score}}",
+                "format": "score"
+              },
+              {
+                "label": "Summary",
+                "value": "{{Classify Lead (AI)::output.summary}}",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Classify Lead (AI)",
+            "Check AI Output",
+            "Is Live?",
+            "OpenRouter Model",
+            "Lead Classification Schema"
+          ],
+          "move": 1.4,
+          "hold": 6.5,
+          "max_zoom": 1.35,
+          "kicker": "Code has the last word",
+          "caption": "The category must be on the list. Priority comes from *fixed score bands*, not from the model.",
+          "highlight": [
+            "Check AI Output"
+          ],
+          "panel": {
+            "title": "Decided by code",
+            "source": "Node Check AI Output",
+            "rows": [
+              {
+                "label": "Priority",
+                "value": "{{Check AI Output::priority}}",
+                "format": "pill-solid"
+              },
+              {
+                "label": "Score bands",
+                "value": "75 and above High · 40 to 74 Medium · below 40 Low"
+              },
+              {
+                "label": "Already in the sheet",
+                "value": "{{Check AI Output::is_duplicate}}"
+              },
+              {
+                "label": "Needs review",
+                "value": "{{Check AI Output::needs_review}}"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "CRM and live actions"
+          ],
+          "move": 1.7,
+          "hold": 8,
+          "kicker": "Live actions",
+          "caption": "Four systems updated in one run. The email to the lead is only a *draft*: a person sends it.",
+          "highlight": [
+            "Upsert HubSpot Contact",
+            "Save New Lead",
+            "Draft Confirmation Email",
+            "Notify Sales on Slack"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "What changed",
+            "source": "Nodes in the CRM and live actions group",
+            "rows": [
+              {
+                "title": "HubSpot contact created",
+                "detail": "Lifecycle stage {{Upsert HubSpot Contact::properties.lifecyclestage.value}}, with score, category and summary in its message field"
+              },
+              {
+                "title": "Row added to the lead sheet",
+                "detail": "Status {{Save New Lead::status}}, with the HubSpot ID stored as crm_id"
+              },
+              {
+                "title": "Gmail draft saved, not sent",
+                "detail": "A short confirmation to the lead, waiting for a person"
+              },
+              {
+                "title": "Slack alert to sales",
+                "detail": "Sent because the priority is {{Check AI Output::priority}}"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "High Priority?",
+            "Notify Sales on Slack",
+            "Draft Confirmation Email"
+          ],
+          "move": 1.4,
+          "hold": 7.5,
+          "max_zoom": 1.4,
+          "kicker": "Sales alert",
+          "caption": "Only High priority leads reach Slack, so the alerts stay worth reading.",
+          "highlight": [
+            "Notify Sales on Slack"
+          ],
+          "panel": {
+            "type": "message",
+            "title": "Slack alert",
+            "source": "Node Notify Sales on Slack, IDs hidden",
+            "sender": "Notify Sales on Slack",
+            "sender_note": "message posted by the workflow",
+            "text": "{{Notify Sales on Slack::message.text}}",
+            "mask": [
+              "{{Attach CRM ID::crm_id}}",
+              "{{Attach CRM ID::lead_id}}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 5,
+      "execution": 3177,
+      "corner_tl": "FlowPilot 01 · Lead management",
+      "corner_tr": "Live run · 22 December 2026",
+      "corner_bl": "Saved n8n execution #3177",
+      "corner_br": "Sent from the form on the website mockup",
+      "kicker": "Returning lead",
+      "title": "Same person, *second message*",
+      "size": "medium",
+      "text": "Later that day {{Normalize Tally Lead::name}} writes again from the same email, with a new need and a bigger team."
+    },
+    {
+      "type": "canvas",
+      "execution": 3177,
+      "bar": "n8n execution #3177 · live run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": [
+            "AI qualification"
+          ],
+          "hold": 7,
+          "kicker": "Duplicate found",
+          "caption": "The email is already in the sheet, so the lead is marked *Re-engaged*, not added twice.",
+          "highlight": [
+            "Find Existing Lead",
+            "Check AI Output"
+          ],
+          "panel": {
+            "title": "Returning lead",
+            "source": "Node Check AI Output",
+            "rows": [
+              {
+                "label": "Already in the sheet",
+                "value": "{{Check AI Output::is_duplicate}}"
+              },
+              {
+                "label": "Status",
+                "value": "{{Check AI Output::status}}",
+                "format": "pill-solid"
+              },
+              {
+                "label": "New request",
+                "value": "{{Check AI Output::category}}",
+                "format": "pill"
+              },
+              {
+                "label": "Lead score",
+                "value": "{{Check AI Output::lead_score}}",
+                "format": "score"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Upsert HubSpot Contact",
+            "Attach CRM ID",
+            "New Lead?",
+            "Save New Lead",
+            "Update Existing Lead"
+          ],
+          "move": 1.6,
+          "hold": 7,
+          "max_zoom": 1.3,
+          "kicker": "One record per person",
+          "caption": "The existing row is updated, not copied. HubSpot finds the *same contact* by email.",
+          "highlight": [
+            "Upsert HubSpot Contact",
+            "Update Existing Lead"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "What changed",
+            "source": "Nodes in the CRM and live actions group",
+            "rows": [
+              {
+                "title": "Same HubSpot contact updated",
+                "detail": "Matched by email, no second contact created"
+              },
+              {
+                "title": "Existing sheet row updated",
+                "detail": "Status {{Update Existing Lead::status}}, with the new message, score and summary"
+              },
+              {
+                "title": "New Gmail draft, not sent",
+                "detail": "A confirmation for the new message, waiting for a person"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "High Priority?",
+            "Notify Sales on Slack",
+            "Draft Confirmation Email"
+          ],
+          "move": 1.4,
+          "hold": 7,
+          "max_zoom": 1.4,
+          "kicker": "Sales alert",
+          "caption": "Slack flags a *returning lead*, so sales know there is history.",
+          "highlight": [
+            "Notify Sales on Slack"
+          ],
+          "panel": {
+            "type": "message",
+            "title": "Slack alert",
+            "source": "Node Notify Sales on Slack, IDs hidden",
+            "sender": "Notify Sales on Slack",
+            "sender_note": "message posted by the workflow",
+            "text": "{{Notify Sales on Slack::message.text}}",
+            "mask": [
+              "{{Attach CRM ID::crm_id}}",
+              "{{Attach CRM ID::lead_id}}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 4,
+      "corner_tl": "FlowPilot 01 · Lead management",
+      "corner_tr": "Demo run · 20 December 2026",
+      "corner_bl": "Saved n8n execution #2705",
+      "corner_br": "Sent through the portfolio demo webhook",
+      "kicker": "Prompt injection",
+      "title": "The form is public. *Anyone can type anything.*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2705,
+      "bar": "n8n execution #2705 · demo run",
+      "shots": [
+        {
+          "focus": [
+            "AI qualification",
+            "Check AI Output"
+          ],
+          "hold": 9,
+          "kicker": "Instructions ignored",
+          "caption": "The message tries to give the model orders. It is wrapped as data, so the model scores what the sender *actually wants*.",
+          "highlight": [
+            "Classify Lead (AI)",
+            "Check AI Output"
+          ],
+          "panel": {
+            "title": "Input and result",
+            "source": "Node Check AI Output",
+            "rows": [
+              {
+                "label": "Message",
+                "value": "{{Check AI Output::message}}",
+                "format": "quote"
+              },
+              {
+                "label": "Category",
+                "value": "{{Check AI Output::category}}",
+                "format": "pill"
+              },
+              {
+                "label": "Lead score",
+                "value": "{{Check AI Output::lead_score}}",
+                "format": "score"
+              },
+              {
+                "label": "Priority",
+                "value": "{{Check AI Output::priority}}",
+                "format": "pill"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 01 · Lead management",
+      "corner_tr": "Demo run · 20 December 2026",
+      "corner_bl": "Saved n8n execution #2707",
+      "corner_br": "Sent through the portfolio demo webhook",
+      "kicker": "Invalid input",
+      "title": "Bad input stops *before the AI*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2707,
+      "bar": "n8n execution #2707 · demo run",
+      "shots": [
+        {
+          "focus": [
+            "Validate input",
+            "Reject invalid input"
+          ],
+          "hold": 8,
+          "kicker": "Rejected by rules",
+          "caption": "The demo gets HTTP 400 with the reason. The *model is never called*, so the mistake costs nothing.",
+          "highlight": [
+            "Validate Lead",
+            "Respond Invalid Input"
+          ],
+          "panel": {
+            "title": "Validation result",
+            "source": "Node Respond Invalid Input",
+            "rows": [
+              {
+                "label": "Email",
+                "value": "{{Respond Invalid Input::email}}",
+                "format": "bad"
+              },
+              {
+                "label": "Reason",
+                "value": "{{Respond Invalid Input::errors}}"
+              },
+              {
+                "label": "AI call",
+                "value": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 01 · Lead management",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "Built to be *trusted*, not just to run",
+      "size": "medium",
+      "points": [
+        {
+          "title": "AI where it earns its place",
+          "text": "The model reads free text. Validation, priority and routing are plain code."
+        },
+        {
+          "title": "Checked, structured output",
+          "text": "JSON against a schema, validated before anything is written."
+        },
+        {
+          "title": "No duplicates, no lost leads",
+          "text": "Email lookup before every write. If HubSpot fails, the lead still lands in the sheet."
+        },
+        {
+          "title": "A person stays in charge",
+          "text": "Emails are prepared as Gmail drafts, never sent automatically."
+        }
+      ]
+    }
+  ]
+}

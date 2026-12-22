@@ -4,19 +4,19 @@ Seven business process automations built in **n8n**, each solving one problem a 
 
 All seven run inside one fictional demo environment: **FlowPilot Solutions**, an automation agency, and its four fictional clients (ABC Consulting, XYZ Logistics, Bloom Studio, TechFlow SaaS). Every name, email, invoice and figure in this repository is invented. No real customer or employer data is used anywhere.
 
-Built by [Julia Woźniak](https://julia-wozniak-portfolio.vercel.app). Live demos and walkthrough videos are on the portfolio site.
+Built by [Julia Woźniak](https://julia-wozniak-portfolio.vercel.app). Each project folder has a README with the problem, the design decisions, the tests and a screenshot of the workflow. Walkthrough videos are being added one project at a time.
 
 ## The projects
 
-| # | Project | Business area | What it shows | Demo |
+| # | Project | Business area | What it shows | Walkthrough |
 |---|---|---|---|---|
-| 01 | [Lead Management](projects/01-lead-management) | Sales | Webhook intake, CRM deduplication, AI lead scoring, routing | Live |
-| 02 | [AI Customer Support](projects/02-customer-support) | Customer service | Email classification, priority routing, FAQ-grounded reply drafts, human approval | Live |
-| 03 | [Invoice Processing](projects/03-invoice-processing) | Finance | PDF extraction with an LLM, rule-based validation, duplicate check, exception queue | Live |
-| 04 | [Payment Reminders](projects/04-payment-reminders) | Finance / AR | Scheduled checks, date logic, escalation stages, no duplicate reminders | Video |
-| 05 | [Business Reporting](projects/05-business-reporting) | Operations | Multi-source merge, KPIs calculated in code, AI commentary, HTML report | Video |
-| 06 | [Employee Onboarding](projects/06-employee-onboarding) | HR | Multi-step orchestration across Sheets, Drive, Calendar, Gmail and Slack | Video |
-| 07 | [Content & Newsletter](projects/07-content-newsletter) | Marketing | RSS collection, deduplication, AI curation, HTML newsletter draft | Video |
+| 01 | [Lead Management](projects/01-lead-management) | Sales | Webhook intake, CRM deduplication, AI lead scoring, routing | [Video](https://www.youtube.com/watch?v=VzcFX5EHDaE) |
+| 02 | [AI Customer Support](projects/02-customer-support) | Customer service | Email classification, priority routing, FAQ-grounded reply drafts, human approval | – |
+| 03 | [Invoice Processing](projects/03-invoice-processing) | Finance | PDF extraction with an LLM, rule-based validation, duplicate check, exception queue | – |
+| 04 | [Payment Reminders](projects/04-payment-reminders) | Finance / AR | Scheduled checks, date logic, escalation stages, no duplicate reminders | – |
+| 05 | [Business Reporting](projects/05-business-reporting) | Operations | Multi-source merge, KPIs calculated in code, AI commentary, HTML report | – |
+| 06 | [Employee Onboarding](projects/06-employee-onboarding) | HR | Multi-step orchestration across Sheets, Drive, Calendar, Gmail and Slack | – |
+| 07 | [Content & Newsletter](projects/07-content-newsletter) | Marketing | RSS collection, deduplication, AI curation, HTML newsletter draft | – |
 
 ## Design principles used in every project
 
