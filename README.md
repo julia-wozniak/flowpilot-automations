@@ -24,7 +24,7 @@ Built by [Julia Woźniak](https://julia-wozniak-portfolio.vercel.app). Live demo
 - **Model per task.** Through OpenRouter: Claude Haiku 5.5 for short classification and drafting, Claude Sonnet 5.5 only for invoice extraction, where a wrong amount is expensive. The model is set in one field per workflow, so it can be swapped.
 - **Structured output.** Every LLM step returns JSON against a schema, and the next node validates it before using it.
 - **A human approves anything that leaves the company.** Customer emails and reminders are created as Gmail drafts, never sent automatically.
-- **Failures are visible.** All workflows report to one shared error workflow that logs the failure and alerts on Slack.
+- **Failures are visible.** All workflows report to one shared error workflow that logs the failure in a sheet and emails the admin.
 - **No duplicates.** Every workflow that writes data checks first whether the record already exists.
 - **Safe exports.** The `workflow.json` files are exported with credentials, IDs, webhook URLs and email addresses removed (`tools/export_sanitized_workflow.py`).
 
