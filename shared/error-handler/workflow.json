@@ -3,7 +3,7 @@
   "description": "Shared error workflow for all seven FlowPilot automations: logs every failure to the Error Log tab and emails an alert with a link to the failed execution.",
   "active": false,
   "isArchived": false,
-  "versionCounter": 1,
+  "versionCounter": 2,
   "sourceWorkflowId": null,
   "nodes": [
     {
@@ -76,6 +76,7 @@
       "name": "Log to Error Log Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
+      "onError": "continueRegularOutput",
       "position": [
         520,
         100
@@ -158,14 +159,14 @@
         "options": {
           "handlingExtraData": "ignoreIt"
         }
-      },
-      "onError": "continueRegularOutput"
+      }
     },
     {
       "id": "c43220e6-f0b8-4101-9380-d31e3f7ffa7f",
       "name": "Email Alert to Admin",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
+      "onError": "continueRegularOutput",
       "position": [
         520,
         300
@@ -180,8 +181,33 @@
         "options": {
           "appendAttribution": false
         }
-      },
-      "onError": "continueRegularOutput"
+      }
+    },
+    {
+      "id": "82f90998-4461-477e-9b41-967de901923b",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "onError": "continueRegularOutput",
+      "position": [
+        520,
+        500
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_CHANNEL_ID"
+        },
+        "messageType": "text",
+        "text": "=:red_circle: *{{ $json.workflow }}* failed at *{{ $json.failed_node }}* ({{ $json.timestamp }})\n> {{ $json.error_message }}\n{{ $json.execution_url ? \"<\" + $json.execution_url + \"|Open execution \" + $json.execution_id + \" in n8n>\" : \"No execution link (the trigger failed).\" }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      }
     }
   ],
   "connections": {
@@ -206,6 +232,11 @@
           },
           {
             "node": "Email Alert to Admin",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack Alert",
             "type": "main",
             "index": 0
           }

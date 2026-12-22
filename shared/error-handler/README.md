@@ -4,11 +4,13 @@ A shared n8n error workflow. Every FlowPilot workflow names it in Settings → E
 
 ```
 Error Trigger → Shape Error Record → ┬→ Append to "Error Log" sheet
-                                     └→ Email alert to admin
+                                     ├→ Email alert to admin
+                                     └→ Slack alert (FlowPilot Bot)
 ```
 
 - **Shape Error Record** keeps the fields a person needs to act: time (Europe/Warsaw), workflow name, failed node, error message (cut to 500 characters), execution ID and a link to the execution.
-- Both outputs use "continue on error": if the sheet is unavailable, the email still goes out, and the other way round.
+- The Slack alert names the workflow and the failed node, quotes the error and links to the execution.
+- All three outputs use "continue on error": if one of them is unavailable, the other two still run.
 - n8n fires error workflows only for production executions (published workflows), not for manual test runs.
 
-Planned: a Slack alert as a third output once the demo workspace has a FlowPilot channel.
+Tested on 2026-12-22 with a pinned, simulated error: a row in Error Log, the email and the Slack message from FlowPilot Bot were all created.
