@@ -28,7 +28,8 @@ How it works
 - Values in captions, cards and panels can come from the execution through the
   n8n API: "{{Node name::field.path}}" reads the first item; "{{Node name[3]::field}}"
   reads item 3 and "{{Node name[1:0]::field}}" item 0 of output 1 (an IF's false
-  branch). Only what the storyboard names is shown;
+  branch); "{{Node::list.2.field}}" indexes into a list field. Only what
+  the storyboard names is shown;
   "mask" templates in a panel are replaced with dots, for IDs that must not appear.
 - Visual language follows the portfolio site (portfolio-site/src/styles.css):
   cream #faf8f5, ink #1e1b18, burgundy #6e2639, Plus Jakarta Sans with
@@ -312,6 +313,9 @@ def lookup(exec_id, node, path):
     except (IndexError, TypeError):
         sys.exit(f"Execution {exec_id}: node '{node}' has no item {item_i} on output {out_i}")
     for part in path.split("."):
+        if isinstance(v, list) and part.isdigit() and int(part) < len(v):
+            v = v[int(part)]  # "metrics.3.current": item 3 of a list field
+            continue
         if not isinstance(v, dict) or part not in v:
             sys.exit(f"Execution {exec_id}: node '{node}' has no field '{path}'")
         v = v[part]

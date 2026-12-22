@@ -1,0 +1,374 @@
+{
+  "about": "Walkthrough video of FlowPilot 05, rendered by tools/record_walkthrough.py. Executions: 2977 (README test 1, run_date 2026-12-21, only the manual trigger pinned, the model, Sheets, Drive and Gmail live; its report is sample-data/example-report.html), 2975 (test 3, Write Commentary (AI) pinned with an invented figure) and 2976 (test 4, run_date 2026-12-28, no KPI row for the week). The manager address is never shown. Times in seconds. {{Node::field}} reads the first item, {{Node::list.2.field}} item 2 of a list field.",
+  "label": "FlowPilot 05 · Business reporting",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 6,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 05 · Operations",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "Business reporting",
+      "title": "A weekly report *you can trust*",
+      "text": "A manager used to copy numbers from three places into a report every Monday and then write the comments by hand. This workflow calculates the KPIs in code, lets the AI write the commentary, checks every number in that text against the table, and emails the finished report."
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 2977,
+      "corner_tl": "FlowPilot 05 · Business reporting",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2977",
+      "corner_br": "Model, Sheets, Drive and Gmail live",
+      "kicker": "One Monday's run",
+      "title": "Three sources, *one checked report*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "9.8",
+          "unit": "s",
+          "label": "n8n run time, from reading the sheet to the manager's email"
+        },
+        {
+          "value": "{{Calculate KPIs::flagged_count}}",
+          "label": "KPIs flagged by fixed rules for the week {{Calculate KPIs::week_start}}"
+        },
+        {
+          "value": "0",
+          "label": "numbers in the AI commentary that are not in the table"
+        }
+      ]
+    },
+    {
+      "type": "canvas",
+      "execution": 2977,
+      "bar": "n8n execution #2977 · test run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "Every Monday at 07:30, or by hand with a date to replay. The *green path* is the route this run took."
+        },
+        {
+          "focus": [
+            "Collect and calculate"
+          ],
+          "move": 1.6,
+          "hold": 9,
+          "max_zoom": 1.2,
+          "kicker": "Arithmetic in code",
+          "caption": "Three tabs are read, then code compares the last full week with the one before. *The model never calculates.*",
+          "highlight": [
+            "Load KPI History",
+            "Load Leads",
+            "Load Receivables",
+            "Calculate KPIs"
+          ],
+          "panel": {
+            "title": "This week vs last week",
+            "source": "Node Calculate KPIs, week {{Calculate KPIs::week_start}} to {{Calculate KPIs::week_end}}",
+            "rows": [
+              {
+                "label": "{{Calculate KPIs::metrics.0.label}}",
+                "value": "{{Calculate KPIs::metrics.0.current}}, was {{Calculate KPIs::metrics.0.previous}} · {{Calculate KPIs::metrics.0.change_label}}"
+              },
+              {
+                "label": "{{Calculate KPIs::metrics.1.label}}",
+                "value": "{{Calculate KPIs::metrics.1.current}}, was {{Calculate KPIs::metrics.1.previous}} · {{Calculate KPIs::metrics.1.change_label}}"
+              },
+              {
+                "label": "{{Calculate KPIs::metrics.2.label}}",
+                "value": "{{Calculate KPIs::metrics.2.current}}, was {{Calculate KPIs::metrics.2.previous}} · {{Calculate KPIs::metrics.2.change_label}}"
+              },
+              {
+                "label": "{{Calculate KPIs::metrics.3.label}} · lower is better",
+                "value": "{{Calculate KPIs::metrics.3.current}}, was {{Calculate KPIs::metrics.3.previous}} · {{Calculate KPIs::metrics.3.change_label}}",
+                "format": "bad"
+              },
+              {
+                "label": "{{Calculate KPIs::metrics.4.label}} · lower is better",
+                "value": "{{Calculate KPIs::metrics.4.current}}, was {{Calculate KPIs::metrics.4.previous}} · {{Calculate KPIs::metrics.4.change_label}}",
+                "format": "bad"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Calculate KPIs",
+            "KPI Data Complete?"
+          ],
+          "move": 1.4,
+          "hold": 8,
+          "max_zoom": 1.35,
+          "kicker": "Two flag rules",
+          "caption": "A KPI is flagged when it moves *more than 20 %* or leaves its *4-week range*. The second rule also catches slow drifts.",
+          "highlight": [
+            "Calculate KPIs"
+          ],
+          "panel": {
+            "title": "Why flagged",
+            "source": "Node Calculate KPIs",
+            "rows": [
+              {
+                "label": "{{Calculate KPIs::metrics.2.label}} · {{Calculate KPIs::metrics.2.change_label}}",
+                "value": "{{Calculate KPIs::metrics.2.flag_reasons}}",
+                "format": "long"
+              },
+              {
+                "label": "{{Calculate KPIs::metrics.3.label}} · {{Calculate KPIs::metrics.3.change_label}}",
+                "value": "{{Calculate KPIs::metrics.3.flag_reasons}}",
+                "format": "long"
+              },
+              {
+                "label": "Right now, live from the sheet",
+                "value": "{{Calculate KPIs::right_now.overdue_count}} unpaid invoices past due, {{Calculate KPIs::right_now.new_leads_waiting}} lead waiting for a first contact",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "KPI Data Complete?",
+            "AI commentary, checked"
+          ],
+          "move": 1.6,
+          "hold": 9,
+          "max_zoom": 1.25,
+          "kicker": "AI writes the commentary",
+          "caption": "Claude Haiku 5.5 gets the finished table and writes a summary, highlights, warnings and next steps, as JSON *checked against a schema*.",
+          "highlight": [
+            "Write Commentary (AI)"
+          ],
+          "panel": {
+            "title": "Model output",
+            "source": "Node Write Commentary (AI)",
+            "rows": [
+              {
+                "label": "Summary",
+                "value": "{{Write Commentary (AI)::output.summary}}",
+                "format": "long"
+              },
+              {
+                "label": "Warning",
+                "value": "{{Write Commentary (AI)::output.warnings.0}}",
+                "format": "long"
+              },
+              {
+                "label": "Next step",
+                "value": "{{Write Commentary (AI)::output.recommendations.1}}",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Write Commentary (AI)",
+            "Check Commentary",
+            "Build HTML Report"
+          ],
+          "move": 1.4,
+          "hold": 8,
+          "max_zoom": 1.35,
+          "kicker": "Every number checked",
+          "caption": "Code pulls *every number* out of the AI text and looks it up in the table. One unknown number and the commentary is not used.",
+          "highlight": [
+            "Check Commentary"
+          ],
+          "panel": {
+            "title": "Numbers check",
+            "source": "Node Check Commentary",
+            "rows": [
+              {
+                "label": "Numbers not found in the table",
+                "value": "none"
+              },
+              {
+                "label": "AI commentary used",
+                "value": "{{Check Commentary::ai_used}}",
+                "format": "pill-solid"
+              },
+              {
+                "label": "Checked against",
+                "value": "every value, change, 4-week average and range in the table, plus the live figures and the dates",
+                "format": "long"
+              }
+            ]
+          }
+        },
+        {
+          "focus": [
+            "Report"
+          ],
+          "move": 1.6,
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "Archived, then emailed",
+          "caption": "The report is saved in Drive first, so the email can *link to the archived copy*. If Drive fails, the email still goes out and says so.",
+          "highlight": [
+            "Build HTML Report",
+            "Archive Report",
+            "Email Manager"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "What changed",
+            "source": "Nodes Build HTML Report, Archive Report and Email Manager",
+            "rows": [
+              {
+                "title": "HTML report built",
+                "detail": "KPI table with green and red arrows, flagged rows highlighted, the checked commentary"
+              },
+              {
+                "title": "Archived in Drive",
+                "detail": "FlowPilot / Reports / {{Archive Report::name}}"
+              },
+              {
+                "title": "Emailed to the manager",
+                "detail": "{{Build HTML Report::subject}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 05 · Business reporting",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2975",
+      "corner_br": "AI output pinned with an invented figure",
+      "kicker": "The check at work",
+      "title": "When the AI *invents a number*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2975,
+      "bar": "n8n execution #2975 · test run",
+      "shots": [
+        {
+          "focus": [
+            "AI commentary, checked",
+            "Build HTML Report"
+          ],
+          "hold": 10,
+          "max_zoom": 1.25,
+          "kicker": "Rejected",
+          "caption": "The figure 25 is not in the table, so a *plain summary built from the table* goes out instead, and the report says why.",
+          "highlight": [
+            "Check Commentary"
+          ],
+          "panel": {
+            "title": "Numbers check",
+            "source": "Node Check Commentary",
+            "rows": [
+              {
+                "label": "AI highlight",
+                "value": "{{Write Commentary (AI)::output.highlights.0}}",
+                "format": "quote"
+              },
+              {
+                "label": "Not in the table",
+                "value": "{{Check Commentary::ai_unknown_numbers}}",
+                "format": "bad"
+              },
+              {
+                "label": "Used instead",
+                "value": "{{Check Commentary::commentary.summary}}",
+                "format": "long"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 05 · Business reporting",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2976",
+      "corner_br": "Replaying Monday 28 December",
+      "kicker": "Missing data",
+      "title": "No data, *no guessing*",
+      "size": "medium"
+    },
+    {
+      "type": "canvas",
+      "execution": 2976,
+      "bar": "n8n execution #2976 · test run",
+      "shots": [
+        {
+          "focus": [
+            "Calculate KPIs",
+            "KPI Data Complete?",
+            "Build HTML Report"
+          ],
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "Model not called",
+          "caption": "The week has no KPI row, so the manager gets a short email that says *which week to fill in*. No AI call is paid for.",
+          "highlight": [
+            "KPI Data Complete?",
+            "Build HTML Report"
+          ],
+          "panel": {
+            "title": "Data check",
+            "source": "Nodes Calculate KPIs and Build HTML Report",
+            "rows": [
+              {
+                "label": "Email subject",
+                "value": "{{Build HTML Report::subject}}"
+              },
+              {
+                "label": "Message",
+                "value": "{{Calculate KPIs::data_problem}}",
+                "format": "long"
+              },
+              {
+                "label": "AI calls",
+                "value": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 05 · Business reporting",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "A report the manager *can quote*",
+      "size": "medium",
+      "points": [
+        {
+          "title": "Arithmetic in code",
+          "text": "Changes, averages and flags are calculated exactly. A zero last week shows as new, never divided by."
+        },
+        {
+          "title": "AI for interpretation",
+          "text": "The model says what matters and what to do next, from a finished table."
+        },
+        {
+          "title": "Numbers checked",
+          "text": "Commentary with a number not in the table is replaced by a plain summary."
+        },
+        {
+          "title": "Always a report on Monday",
+          "text": "A failed AI call or Drive upload never stops the email."
+        }
+      ]
+    }
+  ]
+}
