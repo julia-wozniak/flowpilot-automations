@@ -35,6 +35,16 @@
 - Test the page against a local mock of the webhook before spending model calls: run the dev server with `FLOWPILOT_N8N_BASE_URL` pointing at a small server that replays `sample-data/example-demo-response.json`. Check real run times in the n8n executions list before changing the 30 s timeout (03: 5 to 6 s, PDF reading included).
 - 03 takes no visitor input at all: the page sends one of four sample names from an allow-list, and the PDFs are served from the site's `public/assets/invoice-samples/` so visitors can open what the model reads.
 
+## Publish the walkthrough on YouTube
+
+1. Write the title and description in `.tmp/video/youtube-upload.md`. YouTube allows 100 characters in a title: count them, including "| FlowPilot <nn>".
+2. The browser upload tool takes files up to 10 MB. `python tools/check_walkthrough.py <nn> --upload-copy` writes a smaller copy to `.tmp/video/upload/`. Use a copy only at SSIM 0.995 or higher.
+3. Julia signs in to YouTube Studio. Upload, set the title, description and thumbnail, choose "not made for kids" and Public.
+4. The question about AI use is Julia's declaration. Ask, never answer it for her.
+5. Replacing a video gives a new link. Set the old one to Unlisted, not deleted, so links already shared keep working.
+6. Put the new link in the main README, the project README and the site (`src/content/en.ts` and `pl.ts`), then search both repos for the old video ID.
+7. After the push, check that the live site serves the new ID and no longer the old one.
+
 ## Before pushing
 
 `npx tsc --noEmit -p .` and `npm run build` pass. Screenshots at desktop, mobile and reduced motion, in EN and PL. After the push, check the live site and run each live demo once.
