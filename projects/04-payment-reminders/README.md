@@ -3,6 +3,10 @@
 **Client (fictional):** FlowPilot Studio, a B2B service company.
 **Business area:** accounts receivable.
 
+[![Walkthrough video: one morning's run node by node, a reminder letter, the finance summary and a second run on the same day](video/thumbnail.png)](https://www.youtube.com/watch?v=HrOiesRnCGo)
+
+Walkthrough video (2 min): one morning's run over eight invoices, how the stage is set, one reminder letter, the finance summary, and the same morning started twice.
+
 ## The problem
 
 Finance keeps a list of issued invoices and checks it by hand to see which ones are overdue, then writes the reminders. Reminders get forgotten, the same reminder goes out twice, or one goes out after the customer has already paid. Nobody has a quick view of how much money is overdue.

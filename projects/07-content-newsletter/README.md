@@ -3,6 +3,10 @@
 **Client (fictional):** Bloom Studio, a small branding and digital marketing agency.
 **Business area:** marketing, weekly industry newsletter.
 
+[![Walkthrough video: one newsletter issue node by node, an invented article and a feed that fails](video/thumbnail.png)](https://www.youtube.com/watch?v=S0fQ084pPFc)
+
+Walkthrough video (2 min): one issue from six blogs to a Gmail draft, a made-up article dropped by the link check, and a feed that does not answer.
+
 ## The problem
 
 The marketing team wants to send a weekly newsletter about their industry: social media, content, SEO and marketing automation. Each issue takes hours. Someone has to go through several blogs, pick the useful articles and write short summaries. Articles get repeated from one week to the next. An AI writing the issue on its own can also get links wrong, or invent them.

@@ -3,7 +3,7 @@
 **Client (fictional):** XYZ Logistics, accounting office.
 **Business area:** accounts payable.
 
-[![Walkthrough video: one invoice end to end, a wrong total, a scan, a duplicate and a delivery note](video/thumbnail.png)](https://www.youtube.com/watch?v=aL833oqBT9M)
+[![Walkthrough video: one invoice end to end, a wrong total, a scan, a duplicate and a delivery note](video/thumbnail.png)](https://www.youtube.com/watch?v=oI4jWeRH12Y)
 
 Walkthrough video (2 min): one invoice from the Drive inbox to the register, a wrong total the model copies and the code catches, an image-only scan, the same invoice dropped in twice and a delivery note sent in by mistake.
 

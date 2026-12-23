@@ -3,6 +3,10 @@
 **Client (fictional):** FlowPilot Studio, a small B2B automation agency.
 **Business area:** HR, onboarding of new employees.
 
+[![Walkthrough video: one new hire end to end, the same form sent twice, a form with errors and a calendar failure](video/thumbnail.png)](https://www.youtube.com/watch?v=kRVmIVX0GG8)
+
+Walkthrough video (3 min): one new hire from the form to the first week, the same form sent twice, a form with errors, and a real Google Calendar failure.
+
 ## The problem
 
 When someone new joins, HR repeats the same steps every time:

@@ -3,7 +3,7 @@
 **Client (fictional):** FlowPilot Solutions itself, an automation agency that gets enquiries through its website form. The same setup fits any B2B service firm: a consultancy, an agency, a software house.
 **Business area:** sales, inbound lead intake and qualification.
 
-[![Walkthrough video: the website form, a live run node by node, a returning lead, prompt injection and invalid input](video/thumbnail.png)](https://www.youtube.com/watch?v=VzcFX5EHDaE)
+[![Walkthrough video: the website form, a live run node by node, a returning lead, prompt injection and invalid input](video/thumbnail.png)](https://www.youtube.com/watch?v=UVhmXSPqZg0)
 
 Walkthrough video (2.5 min): the website form, one live run node by node, a returning lead, a prompt injection attempt and invalid input.
 

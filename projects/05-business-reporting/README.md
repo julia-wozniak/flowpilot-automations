@@ -3,6 +3,10 @@
 **Client (fictional):** FlowPilot Studio, a small B2B automation agency.
 **Business area:** management reporting.
 
+[![Walkthrough video: one weekly report node by node, an invented number and a week with no data](video/thumbnail.png)](https://www.youtube.com/watch?v=PEaNMPfcL7k)
+
+Walkthrough video (2 min): one weekly report node by node, the check of every number in the AI commentary, an invented number caught, and a week with no data.
+
 ## The problem
 
 Every Monday a manager collects numbers from the CRM, the support log and the finance sheet and pastes them into a report. Then they write a few comments. This takes time, and the comments depend on who writes them. A comment written by hand, or by an AI, can also quote a number that is not in the data.
