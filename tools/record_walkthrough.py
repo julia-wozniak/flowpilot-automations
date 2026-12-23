@@ -4,6 +4,7 @@ Usage:
     python tools/record_walkthrough.py 01              # full render -> .tmp/video/
     python tools/record_walkthrough.py 01 --stills     # one PNG per shot (entrance finished), no video
     python tools/record_walkthrough.py 01 --show       # visible browser window (e.g. to sign in)
+    python tools/record_walkthrough.py 01 --script     # voice-over script to record, with what is missing
 
 Input:  projects/<nn-name>/video/storyboard.json (scenes, camera shots, captions, panels)
 Output: .tmp/video/<nn-name>-walkthrough.mp4 (1920x1080, 30 fps, H.264, no audio),
@@ -37,6 +38,18 @@ How it works
   small uppercase corner captions, burgundy-tinted layered shadows, ease-out-expo.
   No em dashes, counters, gradients or glow.
 
+Voice-over
+- A card or a canvas shot can carry "voice": {"id": "04-rules", "text": "..."}.
+  The recording is projects/<nn-name>/video/voice/<id>.<m4a|mp3|wav|ogg|webm|aac>
+  (a phone voice memo is fine). --script writes the lines to read, with a
+  target length, to .tmp/video/<nn-name>-voice-script.md.
+- Each recording is cleaned before use: low rumble filtered, light noise
+  reduction, silence and taps trimmed at both ends, loudness set to -16 LUFS.
+- The voice starts VOICE_LEAD_S after the card appears or the camera stops,
+  and the card or shot is lengthened when the recording needs more time than
+  its duration or hold. A line without a recording is skipped with a warning,
+  so a partly recorded video still renders.
+
 Needs: .env N8N_BASE_URL, N8N_API_KEY; playwright; imageio-ffmpeg; a signed-in
 browser profile in .tmp/n8n-browser-profile (shared with
 screenshot_n8n_workflows.py; if the session expired, run with --show and sign in).
@@ -50,6 +63,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import wave
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -64,6 +78,13 @@ FADE_S = 0.5          # scene cross-fade through cream
 ENTER_S = 1.8         # entrance animations are finished by then
 EXIT_S = 0.35         # overlay fade-out at the start of a camera move
 LOGIN_TIMEOUT_S = 300
+VOICE_LEAD_S = 0.6    # silence before a voice line starts
+VOICE_TAIL_S = 0.9    # silence after it, before the next move or fade
+VOICE_EXT = (".m4a", ".mp3", ".wav", ".ogg", ".webm", ".aac")
+VOICE_FILTER = ("highpass=f=80,afftdn=nf=-25,"
+                "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,"
+                "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,"
+                "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000")
 
 # Layout (px). The camera frames nodes inside the area left free by the top
 # bar, the caption (bottom left) and the panel (right).
@@ -492,11 +513,84 @@ def lerp_cam(c0, c1, t):
     return (lin[0], lin[1], z, lin[3], lin[4])
 
 
+# ---------------------------------------------------------------- voice-over
+
+def voice_items(board):
+    """Every voice line in order: (id, text)."""
+    for scene in board["scenes"]:
+        for item in [scene] + scene.get("shots", []):
+            if item.get("voice"):
+                yield item["voice"]["id"], item["voice"]["text"]
+
+
+def voice_source(proj, vid):
+    return next((p for p in sorted((proj / "video" / "voice").glob(vid + ".*"))
+                 if p.suffix.lower() in VOICE_EXT), None)
+
+
+def prepare_voice(board, proj):
+    """Clean every recording that exists into a 48 kHz WAV; returns id -> (path, seconds)."""
+    out_dir = OUT_DIR / f"{proj.name}-voice"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    clips = {}
+    for vid, _ in voice_items(board):
+        src = voice_source(proj, vid)
+        if not src:
+            print(f"  voice {vid}: no recording, skipped")
+            continue
+        dst = out_dir / f"{vid}.wav"
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(src),
+                        "-ac", "1", "-af", VOICE_FILTER, "-c:a", "pcm_s16le", str(dst)], check=True)
+        with wave.open(str(dst)) as w:
+            clips[vid] = (dst, w.getnframes() / w.getframerate())
+        print(f"  voice {vid}: {clips[vid][1]:.1f} s")
+    return clips
+
+
+def write_script(board, proj):
+    lines = [f"# Voice-over script · {board['label']}", "",
+             f"Record each line as a separate file in `projects/{proj.name}/video/voice/`, "
+             "named exactly as the id (for example `04-rules.m4a`). A phone voice memo is fine: "
+             "a quiet room, the phone about 20 cm away, a calm pace. Pauses and taps at the start "
+             "and end are trimmed automatically. If a line comes out longer than the target, "
+             "the shot simply gets longer.", ""]
+    for vid, text in voice_items(board):
+        words = len(text.split())
+        done = "recorded" if voice_source(proj, vid) else "to record"
+        lines += [f"## {vid} · {done}", "", f"About {words / 2.2:.0f} s · {words} words", "", f"> {text}", ""]
+    out = OUT_DIR / f"{proj.name}-voice-script.md"
+    out.write_text("\n".join(lines), encoding="utf-8")
+    print(f"saved {out.relative_to(ROOT)}")
+
+
+def mix_voice(video, starts):
+    """Mux the voice lines into the video at their start times (a silent track if none)."""
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    tmp = video.with_name(video.stem + "-mix.mp4")
+    cmd = [ff, "-y", "-loglevel", "error", "-i", str(video)]
+    if starts:
+        parts = []
+        for i, (t, path) in enumerate(starts, 1):
+            cmd += ["-i", str(path)]
+            ms = int(round(t * 1000))
+            parts.append(f"[{i}:a]adelay={ms}:all=1[a{i}]")
+        graph = ";".join(parts) + ";" + "".join(f"[a{i}]" for i in range(1, len(starts) + 1)) + \
+            f"amix=inputs={len(starts)}:normalize=0:duration=longest,apad[out]"
+        cmd += ["-filter_complex", graph, "-map", "0:v", "-map", "[out]", "-shortest"]
+    else:
+        cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-map", "0:v", "-map", "1:a", "-shortest"]
+    cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)]
+    subprocess.run(cmd, check=True)
+    tmp.replace(video)
+
+
 # ---------------------------------------------------------------- renderer
 
 class Renderer:
-    def __init__(self, page, wf_id, sink, stills_dir=None):
+    def __init__(self, page, wf_id, sink, stills_dir=None, voice=None):
         self.page, self.wf_id, self.sink, self.stills_dir = page, wf_id, sink, stills_dir
+        self.voice = voice or {}
+        self.voice_starts = []      # (seconds into the video, cleaned wav)
         self.nodes, self.flow = {}, [0, 0, W, H]
         self.frames = self.stills = 0
         self.on_canvas = False
@@ -543,6 +637,15 @@ class Renderer:
             }""",
             names or [],
         )
+
+    def with_voice(self, item, seconds, lead=VOICE_LEAD_S):
+        """Schedule the item's voice line from now + lead; returns the seconds to hold."""
+        vid = (item.get("voice") or {}).get("id")
+        if vid not in self.voice:
+            return seconds
+        path, length = self.voice[vid]
+        self.voice_starts.append((self.frames / FPS + lead, path))
+        return max(seconds, lead + length + VOICE_TAIL_S)
 
     def emit(self, count=1):
         if count <= 0 or self.stills_dir is not None:
@@ -634,7 +737,8 @@ class Renderer:
             self.still(scene.get("title", "card"))
             return
         f = int(FADE_S * FPS)
-        self.hold(int(scene.get("duration", 4) * FPS), fade_in=f, fade_out=f)
+        dur = self.with_voice(scene, scene.get("duration", 4), lead=FADE_S + VOICE_LEAD_S)
+        self.hold(int(dur * FPS), fade_in=f, fade_out=f)
 
     # ------------------------------------------------------------ website scenes
 
@@ -840,7 +944,8 @@ class Renderer:
                 self.set_highlight(s.get("highlight"))
             self.set_camera(cam)
             self.set_overlay(over)
-            self.hold(int(s.get("hold", 5) * FPS),
+            hold = self.with_voice(s, s.get("hold", 5), lead=VOICE_LEAD_S + (FADE_S if k == 0 else 0))
+            self.hold(int(hold * FPS),
                       fade_in=f if k == 0 else 0, fade_out=f if k == len(shots) - 1 else 0)
             prev_cam = cam
 
@@ -858,7 +963,11 @@ def main():
     ENV = load_env()
     wf_id = workflow_id(nn)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if "--script" in args:
+        write_script(board, proj)
+        return
 
+    voice = {}
     proc = stills_dir = out = sink = None
     if "--stills" in args:
         i = 1
@@ -867,6 +976,7 @@ def main():
         stills_dir = OUT_DIR / f"{proj.name}-stills-{i}"
         stills_dir.mkdir()
     else:
+        voice = prepare_voice(board, proj)
         out = OUT_DIR / f"{proj.name}-walkthrough.mp4"
         cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
                "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(FPS), "-i", "-",
@@ -885,7 +995,7 @@ def main():
             viewport={"width": W, "height": H}, device_scale_factor=1)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         site_browser = pw.chromium.launch(headless="--show" not in args)  # clean state for website scenes
-        r = Renderer(page, wf_id, sink, stills_dir)
+        r = Renderer(page, wf_id, sink, stills_dir, voice)
         for i, scene in enumerate(board["scenes"], 1):
             print(f"scene {i}/{len(board['scenes'])}: {scene['type']} {scene.get('execution', '')}")
             if scene["type"] == "card":
@@ -900,6 +1010,7 @@ def main():
     if proc:
         proc.stdin.close()
         proc.wait()
+        mix_voice(out, r.voice_starts)
         print(f"saved {out.relative_to(ROOT)}: {r.frames} frames, {r.frames / FPS:.1f} s")
     else:
         print(f"saved {r.stills} stills in {stills_dir.relative_to(ROOT)}")

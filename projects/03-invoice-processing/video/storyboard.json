@@ -11,7 +11,11 @@
       "corner_br": "Demo on fictional data",
       "kicker": "AI invoice processing",
       "title": "Invoices that *check themselves*",
-      "text": "Domestic invoices now arrive through KSeF as data. Invoices outside KSeF, above all from foreign suppliers, still come as PDFs and scans that someone retypes. Here the model reads each PDF, code checks every number, and anything that does not add up goes to a person."
+      "text": "Domestic invoices now arrive through KSeF as data. Invoices outside KSeF, above all from foreign suppliers, still come as PDFs and scans that someone retypes. Here the model reads each PDF, code checks every number, and anything that does not add up goes to a person.",
+      "voice": {
+        "id": "01-ai-invoice-proce",
+        "text": "In Poland, domestic invoices now arrive through KSeF, but invoices from abroad still come as PDFs that someone retypes. Here, the model reads each PDF and code checks every number."
+      }
     },
     {
       "type": "card",
@@ -38,7 +42,11 @@
           "value": "8",
           "label": "checks run in plain code before anything is registered"
         }
-      ]
+      ],
+      "voice": {
+        "id": "02-live-run",
+        "text": "This is a real run. Ten fields read from the PDF and eight checks in plain code, in under five seconds."
+      }
     },
     {
       "type": "canvas",
@@ -50,7 +58,11 @@
           "focus": "all",
           "hold": 5,
           "kicker": "The workflow",
-          "caption": "The Drive folder and the portfolio demo share one pipeline. The *green path* is the route this invoice took."
+          "caption": "The Drive folder and the portfolio demo share one pipeline. The *green path* is the route this invoice took.",
+          "voice": {
+            "id": "03-the-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this invoice took."
+          }
         },
         {
           "focus": [
@@ -86,6 +98,10 @@
                 "format": "pill"
               }
             ]
+          },
+          "voice": {
+            "id": "04-intake",
+            "text": "Every new file in the folder is picked up, and anything that is not a PDF is ignored."
           }
         },
         {
@@ -126,6 +142,10 @@
                 "value": "2400.00 + 552.00 = 2952.00 PLN"
               }
             ]
+          },
+          "voice": {
+            "id": "05-the-model-only-r",
+            "text": "Claude Sonnet gets the PDF as a file, so scans need no OCR step. It copies what is printed and calculates nothing."
           }
         },
         {
@@ -167,6 +187,10 @@
                 "detail": "No live row with the same number and supplier NIP"
               }
             ]
+          },
+          "voice": {
+            "id": "06-code-checks-ever",
+            "text": "Code checks the sums, VAT, dates and tax number, and looks for duplicates."
           }
         },
         {
@@ -200,6 +224,10 @@
                 "format": "pill-solid"
               }
             ]
+          },
+          "voice": {
+            "id": "07-registered",
+            "text": "A valid, new invoice goes straight into the register. Nobody retyped anything."
           }
         }
       ]
@@ -213,7 +241,11 @@
       "corner_br": "Sent from the live demo on the portfolio site",
       "kicker": "Wrong total",
       "title": "The model copies the mistake. *The code catches it.*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "08-wrong-total",
+        "text": "What if the invoice itself is wrong?"
+      }
     },
     {
       "type": "canvas",
@@ -256,6 +288,10 @@
                 "value": "passed"
               }
             ]
+          },
+          "voice": {
+            "id": "09-needs-review",
+            "text": "The printed total is too low. The model copied it as printed, without fixing it, so the sum check caught it."
           }
         }
       ]
@@ -269,7 +305,11 @@
       "corner_br": "Image-only PDF, rotated, with noise",
       "kicker": "Scanned copy",
       "title": "A scan takes *the same path*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "10-scanned-copy",
+        "text": "A scanned copy?"
+      }
     },
     {
       "type": "canvas",
@@ -315,6 +355,10 @@
                 "format": "pill-solid"
               }
             ]
+          },
+          "voice": {
+            "id": "11-no-ocr-step",
+            "text": "This PDF has no text at all. Every field was read from the image, and every check passed."
           }
         }
       ]
@@ -328,7 +372,11 @@
       "corner_br": "The same PDF dropped into the inbox again",
       "kicker": "Duplicate",
       "title": "The same invoice *never goes in twice*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "12-duplicate",
+        "text": "The same invoice twice?"
+      }
     },
     {
       "type": "canvas",
@@ -365,6 +413,10 @@
                 "detail": "The problems, the key fields and a link to the PDF, so a person decides"
               }
             ]
+          },
+          "voice": {
+            "id": "13-to-a-person",
+            "text": "It is kept for review, and accounts payable get an email. Nothing is dropped silently."
           }
         }
       ]
@@ -378,7 +430,11 @@
       "corner_br": "A delivery note sent in by mistake",
       "kicker": "Not an invoice",
       "title": "When it is not an invoice, *it says so*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "14-not-an-invoice",
+        "text": "And a document that is not an invoice?"
+      }
     },
     {
       "type": "canvas",
@@ -414,6 +470,10 @@
                 "format": "bad"
               }
             ]
+          },
+          "voice": {
+            "id": "15-null-not-a-guess",
+            "text": "The model returns empty fields instead of inventing them, and the checks send it to review."
           }
         }
       ]
@@ -445,7 +505,11 @@
           "title": "A person stays in charge",
           "text": "Anything that does not add up goes to accounts payable with the reason."
         }
-      ]
+      ],
+      "voice": {
+        "id": "16-what-this-shows",
+        "text": "The model reads, code decides, no duplicates, and a person in charge. Built by Julia Woźniak."
+      }
     }
   ]
 }

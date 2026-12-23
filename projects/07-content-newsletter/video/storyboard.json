@@ -1,0 +1,393 @@
+{
+  "about": "Walkthrough video of FlowPilot 07, rendered by tools/record_walkthrough.py. Executions: 2995 (README test 1, normal week, 4 items, draft created, 4 rows archived), 2993 (AI output pinned with an invented URL and a duplicate, both dropped) and 2992 (a seventh feed with a broken host, issue built from the other six). Email addresses and Sheet IDs are never shown. Times in seconds. {{Node::field}} reads the first item, {{Node::list.2}} item 2 of a list field. Voice-over: python tools/generate_voice_elevenlabs.py 07 (or record by hand, python tools/record_walkthrough.py 07 --script).",
+  "label": "FlowPilot 07 · Content & newsletter",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 7,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 07 · Marketing",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "Content & newsletter",
+      "title": "A weekly newsletter, *with real links*",
+      "text": "Each issue takes hours: going through several blogs, picking the useful articles, writing short summaries. Articles repeat from week to week, and an AI writing the issue alone can get links wrong or invent them. This workflow builds the draft every Thursday, and every link comes from the feed.",
+      "voice": {
+        "id": "01-intro",
+        "text": "A weekly newsletter takes hours, and an AI left on its own can invent links. This workflow builds the issue every Thursday, and every link comes from the feed."
+      }
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 2995,
+      "corner_tl": "FlowPilot 07 · Content & newsletter",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2995",
+      "corner_br": "Live feeds, model, Sheets and Gmail",
+      "kicker": "One run, one draft",
+      "title": "From six blogs to *one draft*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "10.6",
+          "unit": "s",
+          "label": "n8n run time, from reading the feeds to the archived articles"
+        },
+        {
+          "value": "{{Select Candidates::candidate_count}}",
+          "label": "new articles from the last 7 days, none used before"
+        },
+        {
+          "value": "4",
+          "label": "articles picked for the issue, every link checked against the feeds"
+        }
+      ],
+      "voice": {
+        "id": "02-numbers",
+        "text": "In this test run, six blogs gave twenty-five new articles. About ten seconds later, marketing had a draft with four of them."
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2995,
+      "bar": "n8n execution #2995 · test run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "It runs every Thursday at 09:00, or by hand for a given week. The *green path* is the route this run took.",
+          "voice": {
+            "id": "03-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this run took."
+          }
+        },
+        {
+          "focus": [
+            "Config",
+            "Feed List",
+            "Read Feeds",
+            "Load Used Articles",
+            "Select Candidates",
+            "Enough Articles?"
+          ],
+          "move": 1.6,
+          "hold": 9,
+          "max_zoom": 1.25,
+          "kicker": "Rules, not AI",
+          "caption": "Code keeps articles from the *last 7 days*, skips any used in an earlier issue, and takes at most 6 per blog.",
+          "highlight": [
+            "Read Feeds",
+            "Select Candidates"
+          ],
+          "panel": {
+            "title": "Candidates",
+            "source": "Node Select Candidates",
+            "rows": [
+              {
+                "label": "Window",
+                "value": "{{Select Candidates::window_from}} to {{Select Candidates::window_to}}"
+              },
+              {
+                "label": "Feeds that answered",
+                "value": "{{Select Candidates::feeds_ok}} of 6"
+              },
+              {
+                "label": "New articles",
+                "value": "{{Select Candidates::candidate_count}}"
+              },
+              {
+                "label": "Enough for an issue",
+                "value": "yes, at least 3",
+                "format": "pill-solid"
+              }
+            ]
+          },
+          "voice": {
+            "id": "04-rules",
+            "text": "First, plain code reads six blogs and keeps only articles from the last seven days that were not used before, at most six per blog."
+          }
+        },
+        {
+          "focus": [
+            "Pick and Summarise (AI)",
+            "OpenRouter Model (Newsletter)",
+            "Newsletter Schema"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "AI picks and writes",
+          "caption": "Claude Haiku 5.5 picks 3 to 5 articles and writes the summaries, from the *titles and snippets only*.",
+          "highlight": [
+            "Pick and Summarise (AI)"
+          ],
+          "panel": {
+            "title": "Written by the model",
+            "source": "Node Pick and Summarise (AI)",
+            "rows": [
+              {
+                "label": "Issue title",
+                "value": "{{Pick and Summarise (AI)::output.title}}"
+              },
+              {
+                "label": "First pick",
+                "value": "{{Pick and Summarise (AI)::output.items.0.headline}}"
+              },
+              {
+                "label": "Why it matters",
+                "value": "{{Pick and Summarise (AI)::output.items.0.why_it_matters}}",
+                "format": "quote"
+              }
+            ]
+          },
+          "voice": {
+            "id": "05-ai",
+            "text": "Claude Haiku picks three to five articles and writes the summaries, using only the titles and snippets it was given."
+          }
+        },
+        {
+          "focus": [
+            "Check Links",
+            "Build Newsletter HTML"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.35,
+          "kicker": "Links from the feed",
+          "caption": "Every URL from the model is matched against the candidate list. The link in the newsletter *always comes from the feed*.",
+          "highlight": [
+            "Check Links"
+          ],
+          "panel": {
+            "title": "Links checked",
+            "source": "Node Check Links",
+            "rows": [
+              {
+                "label": "Item 1",
+                "value": "{{Check Links::items.0.source}}"
+              },
+              {
+                "label": "Item 2",
+                "value": "{{Check Links::items.1.source}}"
+              },
+              {
+                "label": "Item 3",
+                "value": "{{Check Links::items.2.source}}"
+              },
+              {
+                "label": "Item 4",
+                "value": "{{Check Links::items.3.source}}"
+              },
+              {
+                "label": "Dropped",
+                "value": "none",
+                "format": "pill-solid"
+              }
+            ]
+          },
+          "voice": {
+            "id": "06-links",
+            "text": "Then code checks every link against the feed list. The link in the newsletter always comes from the feed."
+          }
+        },
+        {
+          "focus": [
+            "Create Gmail Draft",
+            "Prepare Archive Rows",
+            "Archive Used Articles"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.35,
+          "kicker": "A draft, then the archive",
+          "caption": "The issue is a *Gmail draft* for marketing to review. Only then are the articles archived, so they never come back.",
+          "highlight": [
+            "Create Gmail Draft",
+            "Archive Used Articles"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "Result",
+            "source": "Nodes Build Newsletter HTML, Create Gmail Draft and Archive Used Articles",
+            "rows": [
+              {
+                "title": "Draft created",
+                "detail": "{{Build Newsletter HTML::subject}}"
+              },
+              {
+                "title": "4 articles archived",
+                "detail": "Used in issue {{Prepare Archive Rows::used_in_issue}}, never offered again"
+              },
+              {
+                "title": "Nothing sent",
+                "detail": "Marketing reviews the draft and sends it from their newsletter tool"
+              }
+            ]
+          },
+          "voice": {
+            "id": "07-draft",
+            "text": "The issue is saved as a Gmail draft for marketing to review. Only then are the articles archived, so they never come back next week."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 07 · Content & newsletter",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2993",
+      "corner_br": "Model answer replaced with a made-up one",
+      "kicker": "Invented link",
+      "title": "The AI *makes up an article*",
+      "size": "medium",
+      "voice": {
+        "id": "08-invented-card",
+        "text": "What if the model invents a link?"
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2993,
+      "bar": "n8n execution #2993 · test run",
+      "shots": [
+        {
+          "focus": [
+            "Pick and Summarise (AI)",
+            "Check Links",
+            "Build Newsletter HTML"
+          ],
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "Dropped before the draft",
+          "caption": "An invented article and the same article twice are *dropped*, and the editor note at the top of the draft says why.",
+          "highlight": [
+            "Check Links"
+          ],
+          "panel": {
+            "title": "Check Links",
+            "source": "Node Check Links",
+            "rows": [
+              {
+                "label": "Not in the feeds",
+                "value": "{{Check Links::dropped.0.url}}",
+                "format": "bad"
+              },
+              {
+                "label": "Second time",
+                "value": "{{Check Links::dropped.1.reason}}",
+                "format": "bad"
+              },
+              {
+                "label": "Kept",
+                "value": "3 items, a ?utm_ link stored without the tracking part",
+                "format": "long"
+              }
+            ]
+          },
+          "voice": {
+            "id": "09-invented",
+            "text": "In this test, the model's answer was replaced with a made-up article and a duplicate. Both were dropped, and the editor note says why."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 07 · Content & newsletter",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2992",
+      "corner_br": "A seventh feed with a broken address",
+      "kicker": "A feed fails",
+      "title": "One blog *does not answer*",
+      "size": "medium",
+      "voice": {
+        "id": "10-feed-card",
+        "text": "Or a blog stops answering."
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2992,
+      "bar": "n8n execution #2992 · test run",
+      "shots": [
+        {
+          "focus": [
+            "Feed List",
+            "Read Feeds",
+            "Load Used Articles",
+            "Select Candidates"
+          ],
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "The issue still goes out",
+          "caption": "The broken feed is skipped. The issue is built from the *other six*, and the editor note names the one that failed.",
+          "highlight": [
+            "Read Feeds",
+            "Select Candidates"
+          ],
+          "panel": {
+            "title": "Editor note",
+            "source": "Nodes Select Candidates and Check Links",
+            "rows": [
+              {
+                "label": "Feed failed",
+                "value": "Broken Feed (test): the host could not be reached",
+                "format": "bad"
+              },
+              {
+                "label": "Issue",
+                "value": "{{Check Links::title}}"
+              },
+              {
+                "label": "Items",
+                "value": "5, all with links from the feeds"
+              }
+            ]
+          },
+          "voice": {
+            "id": "11-feed",
+            "text": "One feed failed. The issue was still built from the other six, and the editor note names the broken feed."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 07 · Content & newsletter",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "A newsletter marketing *can trust*",
+      "size": "medium",
+      "points": [
+        {
+          "title": "Rules where it must be exact",
+          "text": "Dates, duplicates and already used articles are code, the same every week."
+        },
+        {
+          "title": "AI for choosing and writing",
+          "text": "The model sees titles and snippets, and its links are checked against the feeds."
+        },
+        {
+          "title": "Never empty, never stuck",
+          "text": "A failed feed or AI call still gives a draft, with a note for the editor."
+        },
+        {
+          "title": "A person sends it",
+          "text": "Every issue is a draft that marketing reviews before it goes out."
+        }
+      ],
+      "voice": {
+        "id": "12-closing",
+        "text": "Rules in code, AI only for choosing and writing, links that cannot be invented, and a person approves every issue. Built by Julia Woźniak."
+      }
+    }
+  ]
+}

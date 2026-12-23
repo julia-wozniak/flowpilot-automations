@@ -1,0 +1,576 @@
+{
+  "about": "Walkthrough video of FlowPilot 06, rendered by tools/record_walkthrough.py. Executions: 2986 (README test 1, sample hire Ewa Malinowska, all seven steps worked, status Ready), 2983 (the same form sent twice), 2984 (invalid email and a start date in the past) and 2982 (a real Google Calendar credential failure: three meetings missing, HR told to finish by hand). Email addresses, Drive and Calendar IDs are never shown. Times in seconds. {{Node::field}} reads the first item, {{Node::list.2}} item 2 of a list field. Voice-over: each card and shot has a voice line; recordings in video/voice/<id>.m4a (python tools/record_walkthrough.py 06 --script lists them).",
+  "label": "FlowPilot 06 · Employee onboarding",
+  "scenes": [
+    {
+      "type": "card",
+      "duration": 7,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 06 · HR",
+      "corner_bl": "Built in n8n by Julia Woźniak",
+      "corner_br": "Demo on fictional data",
+      "kicker": "Employee onboarding",
+      "title": "A new hire, *ready by day one*",
+      "text": "Each new hire means a folder, a welcome pack, three meetings, an email and a note to the manager, done by hand from memory. Steps get forgotten and a form sent twice creates everything twice. This workflow does it from one form, in a fixed order, and tells HR exactly what is still missing.",
+      "voice": {
+        "id": "01-intro",
+        "text": "Every new hire needs the same things: a folder, a welcome pack, three meetings, a welcome email and a note to the manager. Done by hand, something always gets forgotten. Here, one HR form starts all of it."
+      }
+    },
+    {
+      "type": "card",
+      "duration": 6,
+      "execution": 2986,
+      "corner_tl": "FlowPilot 06 · Employee onboarding",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2986",
+      "corner_br": "Model, Sheets, Drive, Calendar, Gmail and Slack live",
+      "kicker": "One form, one run",
+      "title": "From form to *first week planned*",
+      "size": "medium",
+      "stats": [
+        {
+          "value": "13.0",
+          "unit": "s",
+          "label": "n8n run time, from the form to the manager's Slack note"
+        },
+        {
+          "value": "{{Summarise Results::meetings_created}}",
+          "label": "first-week meetings in the calendar, holidays skipped"
+        },
+        {
+          "value": "0",
+          "label": "accounts or access rights granted by the workflow: a person does that from the checklist"
+        }
+      ],
+      "voice": {
+        "id": "02-numbers",
+        "text": "This is a real test run. Thirteen seconds from the form to the manager's Slack message, three meetings in the calendar, and no access granted automatically. That part stays with a person."
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2986,
+      "bar": "n8n execution #2986 · test run",
+      "bar_live": true,
+      "shots": [
+        {
+          "focus": "all",
+          "hold": 5,
+          "kicker": "The workflow",
+          "caption": "A Tally form starts it, or a sample hire for testing. The *green path* is the route this run took.",
+          "voice": {
+            "id": "03-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this run took."
+          }
+        },
+        {
+          "focus": [
+            "Normalize Hire",
+            "Config",
+            "Validate Hire",
+            "Valid Hire?"
+          ],
+          "move": 1.6,
+          "hold": 9,
+          "max_zoom": 1.25,
+          "kicker": "Rules, not AI",
+          "caption": "Code checks the form and works out the dates. Day 5 is *11 January, not 8 January*, because 6 January is a public holiday.",
+          "highlight": [
+            "Validate Hire"
+          ],
+          "panel": {
+            "title": "Form checked",
+            "source": "Node Validate Hire",
+            "rows": [
+              {
+                "label": "New hire",
+                "value": "{{Validate Hire::employee_name}}, {{Validate Hire::position}}"
+              },
+              {
+                "label": "Start date",
+                "value": "{{Validate Hire::start_date}} · a working day in the future"
+              },
+              {
+                "label": "Day 2 · Day 5",
+                "value": "{{Validate Hire::day2}} · {{Validate Hire::day5}}"
+              },
+              {
+                "label": "Problems found",
+                "value": "none",
+                "format": "pill-solid"
+              }
+            ]
+          },
+          "voice": {
+            "id": "04-rules",
+            "text": "First, plain code checks the form: is the email valid, is the start date a future working day? It also works out the meeting dates. Day five is the eleventh of January, because the sixth is a public holiday in Poland."
+          }
+        },
+        {
+          "focus": [
+            "Load Employees",
+            "Check Not Already Onboarded",
+            "New Employee?",
+            "Department Checklist"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.25,
+          "kicker": "Once per person",
+          "caption": "The Employees sheet is checked by email first, so a form sent twice *never creates anything twice*. Then the checklist for the department is picked.",
+          "highlight": [
+            "Check Not Already Onboarded",
+            "Department Checklist"
+          ],
+          "panel": {
+            "title": "Checklist · Marketing",
+            "source": "Node Department Checklist",
+            "rows": [
+              {
+                "label": "For everyone",
+                "value": "{{Department Checklist::checklist.0}}",
+                "format": "long"
+              },
+              {
+                "label": "For Marketing",
+                "value": "{{Department Checklist::checklist.4}}",
+                "format": "long"
+              },
+              {
+                "label": "Buddy",
+                "value": "{{Department Checklist::buddy_name}}"
+              }
+            ]
+          },
+          "voice": {
+            "id": "05-once",
+            "text": "Before anything is created, it looks the person up in the employee sheet, so a form sent twice is caught. Then it picks the checklist for the department, here Marketing."
+          }
+        },
+        {
+          "focus": [
+            "Register Employee",
+            "Create Onboarding Folder",
+            "Copy Welcome Pack",
+            "Save Checklist"
+          ],
+          "move": 1.5,
+          "hold": 8,
+          "max_zoom": 1.3,
+          "kicker": "Registered first",
+          "caption": "The hire goes into the sheet as *In progress* before anything else, so a run that stops halfway is still visible.",
+          "highlight": [
+            "Register Employee",
+            "Create Onboarding Folder",
+            "Copy Welcome Pack",
+            "Save Checklist"
+          ],
+          "panel": {
+            "type": "checklist",
+            "title": "In Google Drive",
+            "source": "Nodes Create Onboarding Folder, Copy Welcome Pack and Save Checklist",
+            "rows": [
+              {
+                "title": "Folder created",
+                "detail": "{{Create Onboarding Folder::name}}"
+              },
+              {
+                "title": "Welcome pack copied",
+                "detail": "{{Copy Welcome Pack::name}}"
+              },
+              {
+                "title": "Checklist saved",
+                "detail": "Seven tasks for a person, nothing granted automatically"
+              }
+            ]
+          },
+          "voice": {
+            "id": "06-registered",
+            "text": "The hire is saved as In progress straight away, so a run that stops halfway never disappears. Then come the Drive folder, the welcome pack and the checklist."
+          }
+        },
+        {
+          "focus": [
+            "Book Day 1 Welcome",
+            "Book Day 2 HR Session",
+            "Book Day 5 Buddy Check-in"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.35,
+          "kicker": "The first week, booked",
+          "caption": "Three meetings go into the calendar with the attendees added, but *no invitations are sent*. HR decides when.",
+          "highlight": [
+            "Book Day 1 Welcome",
+            "Book Day 2 HR Session",
+            "Book Day 5 Buddy Check-in"
+          ],
+          "panel": {
+            "title": "Google Calendar",
+            "source": "Nodes Book Day 1, Day 2 and Day 5",
+            "rows": [
+              {
+                "label": "Mon 4 Jan, 09:30–10:30",
+                "value": "{{Book Day 1 Welcome::summary}}"
+              },
+              {
+                "label": "Tue 5 Jan, 10:00–10:45",
+                "value": "{{Book Day 2 HR Session::summary}}"
+              },
+              {
+                "label": "Mon 11 Jan, 14:00–14:30",
+                "value": "{{Book Day 5 Buddy Check-in::summary}}"
+              }
+            ]
+          },
+          "voice": {
+            "id": "07-calendar",
+            "text": "Three meetings for the first week go into Google Calendar. The attendees are added, but no invitations are sent. HR decides when."
+          }
+        },
+        {
+          "focus": [
+            "Write Welcome Intro (AI)",
+            "OpenRouter Model (Welcome)",
+            "Welcome Paragraph Schema",
+            "Assemble Welcome Email",
+            "Create Welcome Draft"
+          ],
+          "move": 1.5,
+          "hold": 10,
+          "max_zoom": 1.25,
+          "kicker": "AI writes one paragraph",
+          "caption": "Claude Haiku 5.5 writes only the warm opening. Dates, times and links come from a template, and code *rejects any number or link* in the AI text.",
+          "highlight": [
+            "Write Welcome Intro (AI)",
+            "Assemble Welcome Email"
+          ],
+          "panel": {
+            "title": "Welcome email",
+            "source": "Nodes Write Welcome Intro (AI) and Assemble Welcome Email",
+            "rows": [
+              {
+                "label": "Opening paragraph by the model",
+                "value": "{{Write Welcome Intro (AI)::output.paragraph}}",
+                "format": "quote"
+              },
+              {
+                "label": "Subject",
+                "value": "{{Assemble Welcome Email::subject}}"
+              },
+              {
+                "label": "Saved as",
+                "value": "a Gmail draft, for HR to read and send"
+              }
+            ]
+          },
+          "voice": {
+            "id": "08-ai",
+            "text": "This is the only AI step. Claude Haiku writes one warm opening paragraph. Dates, times and links come from a template, and if the model adds a number or a link, code drops its paragraph and uses a template one."
+          }
+        },
+        {
+          "focus": [
+            "Summarise Results",
+            "Notify Manager",
+            "Mark Complete",
+            "Anything Missing?",
+            "Email HR: Finish by Hand"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "Ready, or not",
+          "caption": "The manager gets the plan on Slack. The status becomes *Ready only if all seven steps worked*.",
+          "highlight": [
+            "Summarise Results",
+            "Notify Manager",
+            "Mark Complete"
+          ],
+          "panel": {
+            "title": "Result",
+            "source": "Nodes Summarise Results and Mark Complete",
+            "rows": [
+              {
+                "label": "Meetings in the calendar",
+                "value": "{{Mark Complete::meetings_created}} of 3"
+              },
+              {
+                "label": "Welcome draft",
+                "value": "created"
+              },
+              {
+                "label": "Slack note to the manager",
+                "value": "schedule, checklist and folder link"
+              },
+              {
+                "label": "Onboarding status",
+                "value": "{{Mark Complete::onboarding_status}}",
+                "format": "pill-solid"
+              }
+            ]
+          },
+          "voice": {
+            "id": "09-ready",
+            "text": "The manager gets the plan on Slack, and the status becomes Ready only if all seven steps worked."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 06 · Employee onboarding",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2983",
+      "corner_br": "The same form sent a second time",
+      "kicker": "Duplicate",
+      "title": "The same form, *sent twice*",
+      "size": "medium",
+      "voice": {
+        "id": "10-twice-card",
+        "text": "Now, three things that go wrong. First, the same form sent twice."
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2983,
+      "bar": "n8n execution #2983 · test run",
+      "shots": [
+        {
+          "focus": [
+            "Load Employees",
+            "Check Not Already Onboarded",
+            "New Employee?",
+            "Email HR: Not Processed"
+          ],
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "Stopped before anything is created",
+          "caption": "Ewa is already in the sheet, so the second form is ignored and HR gets an email saying *which record to update instead*.",
+          "highlight": [
+            "Check Not Already Onboarded",
+            "Email HR: Not Processed"
+          ],
+          "panel": {
+            "title": "Email to HR",
+            "source": "Node Check Not Already Onboarded",
+            "rows": [
+              {
+                "label": "Subject",
+                "value": "{{Check Not Already Onboarded::reject_subject}}"
+              },
+              {
+                "label": "Already registered as",
+                "value": "{{Check Not Already Onboarded::existing_employee_id}}"
+              },
+              {
+                "label": "Created this time",
+                "value": "no folder, no meetings, no email",
+                "format": "bad"
+              }
+            ]
+          },
+          "voice": {
+            "id": "11-twice",
+            "text": "Ewa is already in the sheet, so nothing new is created. HR gets an email with the record to update instead."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 06 · Employee onboarding",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2984",
+      "corner_br": "Invalid email, start date in the past",
+      "kicker": "Bad input",
+      "title": "A form that *does not add up*",
+      "size": "medium",
+      "voice": {
+        "id": "12-bad-card",
+        "text": "Second, a form that does not add up."
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2984,
+      "bar": "n8n execution #2984 · test run",
+      "shots": [
+        {
+          "focus": [
+            "Valid Hire?",
+            "Email HR: Not Processed"
+          ],
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "Every problem listed",
+          "caption": "Nothing is created. HR gets *all the problems at once*, so the form is fixed in one go.",
+          "highlight": [
+            "Validate Hire",
+            "Email HR: Not Processed"
+          ],
+          "panel": {
+            "title": "Email to HR",
+            "source": "Node Validate Hire",
+            "rows": [
+              {
+                "label": "Subject",
+                "value": "{{Validate Hire::reject_subject}}"
+              },
+              {
+                "label": "Problem 1",
+                "value": "The employee email is not valid",
+                "format": "bad"
+              },
+              {
+                "label": "Problem 2",
+                "value": "{{Validate Hire::errors.1}}",
+                "format": "bad"
+              }
+            ]
+          },
+          "voice": {
+            "id": "13-bad",
+            "text": "A broken email address and a start date in the past. Nothing is created, and HR gets both problems in one email, so the form is fixed in one go."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 3.5,
+      "corner_tl": "FlowPilot 06 · Employee onboarding",
+      "corner_tr": "Test run · 21 December 2026",
+      "corner_bl": "Saved n8n execution #2982",
+      "corner_br": "A real Google Calendar failure",
+      "kicker": "A step fails",
+      "title": "Half done, and *HR knows it*",
+      "size": "medium",
+      "voice": {
+        "id": "14-fail-card",
+        "text": "And third, a real failure."
+      }
+    },
+    {
+      "type": "canvas",
+      "execution": 2982,
+      "bar": "n8n execution #2982 · test run",
+      "shots": [
+        {
+          "focus": [
+            "Book Day 1 Welcome",
+            "Book Day 2 HR Session",
+            "Book Day 5 Buddy Check-in"
+          ],
+          "hold": 7,
+          "max_zoom": 1.35,
+          "kicker": "Calendar down",
+          "caption": "The calendar connection had expired. Each meeting step fails *on its own*, and the run carries on with the rest.",
+          "highlight": [
+            "Book Day 1 Welcome",
+            "Book Day 2 HR Session",
+            "Book Day 5 Buddy Check-in"
+          ],
+          "panel": {
+            "title": "Google Calendar",
+            "source": "Node Book Day 1 Welcome",
+            "rows": [
+              {
+                "label": "Error",
+                "value": "{{Book Day 1 Welcome::error}}",
+                "format": "bad"
+              },
+              {
+                "label": "Still done",
+                "value": "folder, welcome pack, checklist, welcome draft",
+                "format": "long"
+              }
+            ]
+          },
+          "voice": {
+            "id": "15-calendar-down",
+            "text": "During testing, the Google Calendar connection had expired. Each meeting step failed on its own, and the rest of the run carried on."
+          }
+        },
+        {
+          "focus": [
+            "Notify Manager",
+            "Mark Complete",
+            "Anything Missing?",
+            "Email HR: Finish by Hand"
+          ],
+          "move": 1.5,
+          "hold": 9,
+          "max_zoom": 1.3,
+          "kicker": "Finish by hand",
+          "caption": "The status stays *In progress*, the Slack note warns the manager, and HR gets the exact list of what to do by hand.",
+          "highlight": [
+            "Anything Missing?",
+            "Email HR: Finish by Hand"
+          ],
+          "panel": {
+            "title": "Result",
+            "source": "Nodes Summarise Results and Mark Complete",
+            "rows": [
+              {
+                "label": "Not done automatically",
+                "value": "{{Summarise Results::missing.0}}, {{Summarise Results::missing.1}}, {{Summarise Results::missing.2}}",
+                "format": "bad"
+              },
+              {
+                "label": "Onboarding status",
+                "value": "{{Mark Complete::onboarding_status}}",
+                "format": "pill"
+              },
+              {
+                "label": "HR",
+                "value": "emailed a list of the steps to finish by hand",
+                "format": "long"
+              }
+            ]
+          },
+          "voice": {
+            "id": "16-by-hand",
+            "text": "So the status stays In progress, the Slack note warns the manager, and HR gets the exact list of what to finish by hand."
+          }
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "duration": 10,
+      "corner_tl": "FlowPilot automation series",
+      "corner_tr": "Project 06 · Employee onboarding",
+      "corner_bl": "Julia Woźniak · julia-wozniak-portfolio.vercel.app",
+      "corner_br": "Demo on fictional data",
+      "kicker": "What this shows",
+      "title": "Onboarding HR *can rely on*",
+      "size": "medium",
+      "points": [
+        {
+          "title": "Rules where it must be exact",
+          "text": "Form checks, working days and checklists are code, the same every time."
+        },
+        {
+          "title": "AI only for tone",
+          "text": "The model writes one paragraph. A number or link in it sends a template paragraph instead."
+        },
+        {
+          "title": "Safe to send twice",
+          "text": "A repeated form is caught by email before anything is created."
+        },
+        {
+          "title": "Honest status",
+          "text": "Ready only when every step worked. Otherwise HR gets the list of what is missing."
+        }
+      ],
+      "voice": {
+        "id": "17-closing",
+        "text": "Rules in code where it has to be exact, AI only for tone, safe to send twice, and an honest status. Built by Julia Woźniak. The code and the documentation are linked below."
+      }
+    }
+  ]
+}

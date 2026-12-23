@@ -11,7 +11,11 @@
       "corner_br": "Demo on fictional data",
       "kicker": "Payment reminders",
       "title": "Late invoices, *chased on time*",
-      "text": "Finance used to check the invoice list by hand, write each reminder and hope nobody got the same one twice. This workflow checks the list every weekday, picks the right reminder stage by fixed rules, prepares the letters as Gmail drafts and sends finance one summary."
+      "text": "Finance used to check the invoice list by hand, write each reminder and hope nobody got the same one twice. This workflow checks the list every weekday, picks the right reminder stage by fixed rules, prepares the letters as Gmail drafts and sends finance one summary.",
+      "voice": {
+        "id": "01-payment-reminder",
+        "text": "Chasing late invoices by hand is slow, and easy to get wrong. This workflow checks the list every weekday and prepares the right reminder for each customer."
+      }
     },
     {
       "type": "card",
@@ -38,7 +42,11 @@
           "value": "{{Build Finance Summary::needs_person}}",
           "label": "invoices passed to a person: two final notices and one data problem"
         }
-      ]
+      ],
+      "voice": {
+        "id": "02-one-morning-s-ru",
+        "text": "In this test run, eight invoices were checked in about four seconds. Five reminders were prepared as drafts, and three invoices went to a person."
+      }
     },
     {
       "type": "canvas",
@@ -50,7 +58,11 @@
           "focus": "all",
           "hold": 5,
           "kicker": "The workflow",
-          "caption": "Every weekday at 08:00, or by hand with a date to replay. The *green path* is the route this run took."
+          "caption": "Every weekday at 08:00, or by hand with a date to replay. The *green path* is the route this run took.",
+          "voice": {
+            "id": "03-the-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this run took."
+          }
         },
         {
           "focus": [
@@ -90,6 +102,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "04-rules-not-ai",
+            "text": "Plain code sets the stage from the days overdue: friendly, reminder or final notice. A stage already sent is never repeated."
           }
         },
         {
@@ -124,6 +140,10 @@
                 "format": "bad"
               }
             ]
+          },
+          "voice": {
+            "id": "05-no-letter-for-th",
+            "text": "Paid invoices and ones not yet due are skipped. A row with a missing email goes to a person instead of being guessed."
           }
         },
         {
@@ -165,6 +185,10 @@
                 "value": "none"
               }
             ]
+          },
+          "voice": {
+            "id": "06-ai-sets-the-tone",
+            "text": "Claude Haiku writes only the opening paragraph, in the tone of the stage. If it contains a single digit, code replaces it with a template."
           }
         },
         {
@@ -195,6 +219,10 @@
                 "format": "letter"
               }
             ]
+          },
+          "voice": {
+            "id": "07-the-template-add",
+            "text": "The amount, due date and bank account come from the sheet, so the model can never get an amount wrong."
           }
         },
         {
@@ -230,6 +258,10 @@
                 "detail": "The same stage is never repeated, and no invoice gets two reminders on one day"
               }
             ]
+          },
+          "voice": {
+            "id": "08-never-twice",
+            "text": "The sheet is updated only after the draft exists, so a failed draft is retried next time."
           }
         },
         {
@@ -264,6 +296,10 @@
                 "value": "17 350.00 PLN · 7 800.00 EUR"
               }
             ]
+          },
+          "voice": {
+            "id": "09-one-email-to-fin",
+            "text": "Finance gets one summary email. Final notices wait for a person to decide on escalation."
           }
         }
       ]
@@ -277,7 +313,11 @@
       "corner_br": "Same sheet, same replayed day",
       "kicker": "Run it again",
       "title": "The same morning, *started twice*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "10-run-it-again",
+        "text": "What if the same morning runs twice?"
+      }
     },
     {
       "type": "canvas",
@@ -315,6 +355,10 @@
                 "value": "none"
               }
             ]
+          },
+          "voice": {
+            "id": "11-nothing-sent-twi",
+            "text": "Today's reminders are already in the sheet, so no draft is created and the model is not even called."
           }
         }
       ]
@@ -346,7 +390,11 @@
           "title": "A person stays in charge",
           "text": "Reminders are Gmail drafts, and final notices are escalated by finance, not by the workflow."
         }
-      ]
+      ],
+      "voice": {
+        "id": "12-what-this-shows",
+        "text": "Rules for anything exact, checked AI output, never twice, and a person stays in charge. Built by Julia Woźniak."
+      }
     }
   ]
 }

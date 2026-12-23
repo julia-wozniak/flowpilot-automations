@@ -11,7 +11,11 @@
       "corner_br": "Demo on fictional data",
       "kicker": "Lead management",
       "title": "Website leads, *scored and routed* on their own",
-      "text": "Enquiries used to be typed into the CRM by hand and judged by gut feeling. This workflow takes them straight from the website form, validates them, checks for duplicates, lets AI score them, then updates HubSpot, the lead sheet, Gmail and Slack."
+      "text": "Enquiries used to be typed into the CRM by hand and judged by gut feeling. This workflow takes them straight from the website form, validates them, checks for duplicates, lets AI score them, then updates HubSpot, the lead sheet, Gmail and Slack.",
+      "voice": {
+        "id": "01-lead-management",
+        "text": "Website leads used to be typed into the CRM by hand. This workflow takes each lead from the form, scores it with AI and updates four systems."
+      }
     },
     {
       "type": "website",
@@ -98,7 +102,11 @@
           "value": "4",
           "label": "systems updated: HubSpot, Google Sheets, Gmail and Slack"
         }
-      ]
+      ],
+      "voice": {
+        "id": "02-live-run",
+        "text": "This is a real lead. About five seconds from the form to the Slack alert."
+      }
     },
     {
       "type": "canvas",
@@ -110,7 +118,11 @@
           "focus": "all",
           "hold": 5,
           "kicker": "The workflow",
-          "caption": "Two entry points, one pipeline. The *green path* is the route this lead took."
+          "caption": "Two entry points, one pipeline. The *green path* is the route this lead took.",
+          "voice": {
+            "id": "03-the-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this lead took."
+          }
         },
         {
           "focus": [
@@ -145,6 +157,10 @@
                 "format": "quote"
               }
             ]
+          },
+          "voice": {
+            "id": "04-intake",
+            "text": "The form gets an answer at once, so it never waits for the AI, and code turns the fields into a clean lead."
           }
         },
         {
@@ -158,7 +174,11 @@
           "highlight": [
             "Validate Lead",
             "Is Input Valid?"
-          ]
+          ],
+          "voice": {
+            "id": "05-validation",
+            "text": "Plain rules come first: a valid email, a name, a real message. Junk never costs a model call."
+          }
         },
         {
           "focus": [
@@ -192,6 +212,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "06-duplicate-check",
+            "text": "The sheet is checked for the same email. Then Claude Haiku returns a category, a score and a summary as JSON."
           }
         },
         {
@@ -232,6 +256,10 @@
                 "value": "{{Check AI Output::needs_review}}"
               }
             ]
+          },
+          "voice": {
+            "id": "07-code-has-the-las",
+            "text": "Code has the last word. Priority comes from fixed score bands, not from the model."
           }
         },
         {
@@ -270,6 +298,10 @@
                 "detail": "Sent because the priority is {{Check AI Output::priority}}"
               }
             ]
+          },
+          "voice": {
+            "id": "08-live-actions",
+            "text": "The email to the lead is only a draft. A person sends it."
           }
         },
         {
@@ -297,6 +329,10 @@
               "{{Attach CRM ID::crm_id}}",
               "{{Attach CRM ID::lead_id}}"
             ]
+          },
+          "voice": {
+            "id": "09-sales-alert",
+            "text": "Only high priority leads reach Slack, so the alerts stay worth reading."
           }
         }
       ]
@@ -312,7 +348,11 @@
       "kicker": "Returning lead",
       "title": "Same person, *second message*",
       "size": "medium",
-      "text": "Later that day {{Normalize Tally Lead::name}} writes again from the same email, with a new need and a bigger team."
+      "text": "Later that day {{Normalize Tally Lead::name}} writes again from the same email, with a new need and a bigger team.",
+      "voice": {
+        "id": "10-returning-lead",
+        "text": "Later that day, the same person writes again."
+      }
     },
     {
       "type": "canvas",
@@ -355,6 +395,10 @@
                 "format": "score"
               }
             ]
+          },
+          "voice": {
+            "id": "11-duplicate-found",
+            "text": "The email is already in the sheet, so the lead is marked re-engaged, not added twice."
           }
         },
         {
@@ -419,6 +463,10 @@
               "{{Attach CRM ID::crm_id}}",
               "{{Attach CRM ID::lead_id}}"
             ]
+          },
+          "voice": {
+            "id": "13-sales-alert",
+            "text": "And Slack tells sales this is a returning lead."
           }
         }
       ]
@@ -432,7 +480,11 @@
       "corner_br": "Sent through the portfolio demo webhook",
       "kicker": "Prompt injection",
       "title": "The form is public. *Anyone can type anything.*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "14-prompt-injection",
+        "text": "The form is public, so anyone can type anything."
+      }
     },
     {
       "type": "canvas",
@@ -476,6 +528,10 @@
                 "format": "pill"
               }
             ]
+          },
+          "voice": {
+            "id": "15-instructions-ign",
+            "text": "This message tries to give the model orders. It is treated as data, so the model scores what the sender actually wants."
           }
         }
       ]
@@ -489,7 +545,11 @@
       "corner_br": "Sent through the portfolio demo webhook",
       "kicker": "Invalid input",
       "title": "Bad input stops *before the AI*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "16-invalid-input",
+        "text": "And bad input?"
+      }
     },
     {
       "type": "canvas",
@@ -526,6 +586,10 @@
                 "value": "none"
               }
             ]
+          },
+          "voice": {
+            "id": "17-rejected-by-rule",
+            "text": "It stops before the AI, with a clear error, so the mistake costs nothing."
           }
         }
       ]
@@ -557,7 +621,11 @@
           "title": "A person stays in charge",
           "text": "Emails are prepared as Gmail drafts, never sent automatically."
         }
-      ]
+      ],
+      "voice": {
+        "id": "18-what-this-shows",
+        "text": "AI where it earns its place, checked output, no duplicates, and a person in charge. Built by Julia Woźniak."
+      }
     }
   ]
 }

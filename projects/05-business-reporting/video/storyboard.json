@@ -11,7 +11,11 @@
       "corner_br": "Demo on fictional data",
       "kicker": "Business reporting",
       "title": "A weekly report *you can trust*",
-      "text": "A manager used to copy numbers from three places into a report every Monday and then write the comments by hand. This workflow calculates the KPIs in code, lets the AI write the commentary, checks every number in that text against the table, and emails the finished report."
+      "text": "A manager used to copy numbers from three places into a report every Monday and then write the comments by hand. This workflow calculates the KPIs in code, lets the AI write the commentary, checks every number in that text against the table, and emails the finished report.",
+      "voice": {
+        "id": "01-business-reporti",
+        "text": "Every Monday, a manager built this report by hand. Here, code calculates the numbers, AI writes the commentary, and every number it writes is checked."
+      }
     },
     {
       "type": "card",
@@ -38,7 +42,11 @@
           "value": "0",
           "label": "numbers in the AI commentary that are not in the table"
         }
-      ]
+      ],
+      "voice": {
+        "id": "02-one-monday-s-run",
+        "text": "In this test run, the report was ready in under ten seconds, and the commentary contained no number that was not in the table."
+      }
     },
     {
       "type": "canvas",
@@ -50,7 +58,11 @@
           "focus": "all",
           "hold": 5,
           "kicker": "The workflow",
-          "caption": "Every Monday at 07:30, or by hand with a date to replay. The *green path* is the route this run took."
+          "caption": "Every Monday at 07:30, or by hand with a date to replay. The *green path* is the route this run took.",
+          "voice": {
+            "id": "03-the-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this run took."
+          }
         },
         {
           "focus": [
@@ -94,6 +106,10 @@
                 "format": "bad"
               }
             ]
+          },
+          "voice": {
+            "id": "04-arithmetic-in-co",
+            "text": "Three tabs are read, and code compares last week with the week before. The model never calculates."
           }
         },
         {
@@ -129,6 +145,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "05-two-flag-rules",
+            "text": "A KPI is flagged when it moves more than twenty percent, or leaves its four-week range."
           }
         },
         {
@@ -164,6 +184,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "06-ai-writes-the-co",
+            "text": "Claude Haiku gets the finished table and writes a summary, highlights and next steps, as structured JSON."
           }
         },
         {
@@ -199,6 +223,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "07-every-number-che",
+            "text": "Then code pulls every number out of that text and looks it up in the table. One unknown number, and the commentary is not used."
           }
         },
         {
@@ -233,6 +261,10 @@
                 "detail": "{{Build HTML Report::subject}}"
               }
             ]
+          },
+          "voice": {
+            "id": "08-archived-then-em",
+            "text": "The report is saved in Drive first, and the email links to the archived copy."
           }
         }
       ]
@@ -246,7 +278,11 @@
       "corner_br": "AI output pinned with an invented figure",
       "kicker": "The check at work",
       "title": "When the AI *invents a number*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "09-the-check-at-wor",
+        "text": "So what happens when the AI invents a number?"
+      }
     },
     {
       "type": "canvas",
@@ -285,6 +321,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "10-rejected",
+            "text": "Twenty-five is not in the table, so a plain summary built from the table goes out instead, and the report says why."
           }
         }
       ]
@@ -298,7 +338,11 @@
       "corner_br": "Replaying Monday 28 December",
       "kicker": "Missing data",
       "title": "No data, *no guessing*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "11-missing-data",
+        "text": "And when a week has no data?"
+      }
     },
     {
       "type": "canvas",
@@ -337,6 +381,10 @@
                 "value": "none"
               }
             ]
+          },
+          "voice": {
+            "id": "12-model-not-called",
+            "text": "The manager gets a short email saying which week to fill in. No AI call is paid for."
           }
         }
       ]
@@ -368,7 +416,11 @@
           "title": "Always a report on Monday",
           "text": "A failed AI call or Drive upload never stops the email."
         }
-      ]
+      ],
+      "voice": {
+        "id": "13-what-this-shows",
+        "text": "Arithmetic in code, AI for interpretation, every number checked, and a report every Monday. Built by Julia Woźniak."
+      }
     }
   ]
 }

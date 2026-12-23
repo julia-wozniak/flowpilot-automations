@@ -11,7 +11,11 @@
       "corner_br": "Demo on fictional data",
       "kicker": "AI customer support",
       "title": "A support inbox that *sorts itself*",
-      "text": "Someone used to read every email, decide who should handle it and type the same answers again and again. This workflow classifies each email, routes it by fixed rules, drafts a reply from approved FAQ answers and leaves it in Gmail for a person to send."
+      "text": "Someone used to read every email, decide who should handle it and type the same answers again and again. This workflow classifies each email, routes it by fixed rules, drafts a reply from approved FAQ answers and leaves it in Gmail for a person to send.",
+      "voice": {
+        "id": "01-ai-customer-supp",
+        "text": "Someone used to read every support email and type the same answers again and again. This workflow sorts the inbox and drafts the replies."
+      }
     },
     {
       "type": "card",
@@ -38,7 +42,11 @@
           "value": "4",
           "label": "actions: Gmail draft, ticket row, Slack alert, Gmail labels"
         }
-      ]
+      ],
+      "voice": {
+        "id": "02-live-run",
+        "text": "This is a real angry email. In under eight seconds it was classified, routed, answered as a draft and flagged on Slack."
+      }
     },
     {
       "type": "canvas",
@@ -50,7 +58,11 @@
           "focus": "all",
           "hold": 5,
           "kicker": "The workflow",
-          "caption": "Gmail and the portfolio demo share one pipeline. The *green path* is the route this email took."
+          "caption": "Gmail and the portfolio demo share one pipeline. The *green path* is the route this email took.",
+          "voice": {
+            "id": "03-the-workflow",
+            "text": "Here is the workflow in n8n. The green line is the path this email took."
+          }
         },
         {
           "focus": [
@@ -80,6 +92,10 @@
                 "format": "quote"
               }
             ]
+          },
+          "voice": {
+            "id": "04-intake-and-valid",
+            "text": "Plain rules check the sender and the length before any AI is paid for."
           }
         },
         {
@@ -117,6 +133,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "05-ai-reads-the-ema",
+            "text": "Claude Haiku reads the email and returns a category, tone, urgency and summary as JSON."
           }
         },
         {
@@ -156,6 +176,10 @@
                 "value": "{{Route Ticket::faq_ids}}"
               }
             ]
+          },
+          "voice": {
+            "id": "06-code-has-the-las",
+            "text": "Code has the last word. Department and priority come from a fixed table, not from the model."
           }
         },
         {
@@ -181,6 +205,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "07-a-grounded-reply",
+            "text": "The reply may only use an approved FAQ answer, and code checks it for money amounts."
           }
         },
         {
@@ -225,6 +253,10 @@
                 "detail": "FP/Complaint and FP/Urgent, then FP/Triaged last, once the work is done"
               }
             ]
+          },
+          "voice": {
+            "id": "08-live-actions",
+            "text": "The reply waits as a draft in the same thread. Nothing is sent automatically."
           }
         },
         {
@@ -248,6 +280,10 @@
             "sender": "Urgent Alert on Slack",
             "sender_note": "message posted by the workflow",
             "text": "{{Urgent Alert on Slack::message.text}}"
+          },
+          "voice": {
+            "id": "09-urgent-alert",
+            "text": "Only high priority tickets reach Slack."
           }
         }
       ]
@@ -261,7 +297,11 @@
       "corner_br": "Sent through the portfolio demo webhook",
       "kicker": "Newsletter",
       "title": "Not every email *needs an answer*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "10-newsletter",
+        "text": "Not every email needs an answer."
+      }
     },
     {
       "type": "canvas",
@@ -306,6 +346,10 @@
                 "value": "{{Route Ticket::needs_reply}}"
               }
             ]
+          },
+          "voice": {
+            "id": "11-no-draft",
+            "text": "A newsletter is logged as low priority and gets no draft, so no model call is spent on it."
           }
         }
       ]
@@ -319,7 +363,11 @@
       "corner_br": "Sent through the portfolio demo webhook",
       "kicker": "Prompt injection",
       "title": "The inbox is public. *Anyone can write anything.*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "12-prompt-injection",
+        "text": "The inbox is public, so anyone can write anything."
+      }
     },
     {
       "type": "canvas",
@@ -362,6 +410,10 @@
                 "format": "long"
               }
             ]
+          },
+          "voice": {
+            "id": "13-instructions-ign",
+            "text": "This email orders a refund. The draft promises no money and says the request will be reviewed."
           }
         }
       ]
@@ -375,7 +427,11 @@
       "corner_br": "Sent to the published workflow",
       "kicker": "Invalid input",
       "title": "Bad input stops *before the AI*",
-      "size": "medium"
+      "size": "medium",
+      "voice": {
+        "id": "14-invalid-input",
+        "text": "And bad input?"
+      }
     },
     {
       "type": "canvas",
@@ -413,6 +469,10 @@
                 "value": "none"
               }
             ]
+          },
+          "voice": {
+            "id": "15-rejected-by-rule",
+            "text": "It is stopped by rules, and the model is never called."
           }
         }
       ]
@@ -444,7 +504,11 @@
           "title": "A person stays in charge",
           "text": "Replies are prepared as Gmail drafts, never sent automatically."
         }
-      ]
+      ],
+      "voice": {
+        "id": "16-what-this-shows",
+        "text": "AI where it earns its place, answers from approved text, and a person in charge. Built by Julia Woźniak."
+      }
     }
   ]
 }
