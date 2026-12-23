@@ -5,7 +5,7 @@
 
 [![Walkthrough video: the website form, a live run node by node, a returning lead, prompt injection and invalid input](video/thumbnail.png)](https://www.youtube.com/watch?v=UVhmXSPqZg0)
 
-Walkthrough video (2.5 min): the website form, one live run node by node, a returning lead, a prompt injection attempt and invalid input.
+Walkthrough video (3 min): the website form, one live run node by node, a returning lead, a prompt injection attempt and invalid input.
 
 ## The problem
 

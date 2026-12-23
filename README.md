@@ -4,7 +4,7 @@ Seven business process automations built in **n8n**, each solving one problem a 
 
 All seven run inside one fictional demo environment: **FlowPilot Solutions**, an automation agency, and its four fictional clients (ABC Consulting, XYZ Logistics, Bloom Studio, TechFlow SaaS). Every name, email, invoice and figure in this repository is invented. No real customer or employer data is used anywhere.
 
-Built by [Julia Woźniak](https://julia-wozniak-portfolio.vercel.app). Each project folder has a README with the problem, the design decisions, the tests and a screenshot of the workflow. Walkthrough videos are being added one project at a time.
+Built by [Julia Woźniak](https://julia-wozniak-portfolio.vercel.app). Each project folder has a README with the problem, the design decisions, the tests and a screenshot of the workflow. Each project also has a walkthrough video with voice-over.
 
 ## The projects
 
