@@ -3,6 +3,10 @@
 **Client (fictional):** XYZ Logistics, accounting office.
 **Business area:** accounts payable.
 
+[![Walkthrough video: one invoice end to end, a wrong total, a scan, a duplicate and a delivery note](video/thumbnail.png)](https://www.youtube.com/watch?v=aL833oqBT9M)
+
+Walkthrough video (2 min): one invoice from the Drive inbox to the register, a wrong total the model copies and the code catches, an image-only scan, the same invoice dropped in twice and a delivery note sent in by mistake.
+
 ## The problem
 
 Since 1 February 2026, Polish companies receive invoices through KSeF, the national e-invoicing system. Domestic suppliers issue them there as structured XML: most since 1 April 2026, the smallest from 1 January 2027. Those invoices need no AI reading, because their fields are already data. An invoice issued in offline mode reaches a Polish buyer through KSeF too, once it gets its KSeF number.

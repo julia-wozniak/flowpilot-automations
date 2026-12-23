@@ -12,7 +12,7 @@ Built by [Julia Woźniak](https://julia-wozniak-portfolio.vercel.app). Each proj
 |---|---|---|---|---|
 | 01 | [Lead Management](projects/01-lead-management) | Sales | Webhook intake, CRM deduplication, AI lead scoring, routing | [Video](https://www.youtube.com/watch?v=VzcFX5EHDaE) |
 | 02 | [AI Customer Support](projects/02-customer-support) | Customer service | Email classification, priority routing, FAQ-grounded reply drafts, human approval | [Video](https://www.youtube.com/watch?v=tfUDoRgVxXk) |
-| 03 | [Invoice Processing](projects/03-invoice-processing) | Finance | PDF extraction with an LLM, rule-based validation, duplicate check, exception queue | – |
+| 03 | [Invoice Processing](projects/03-invoice-processing) | Finance | PDF extraction with an LLM, rule-based validation, duplicate check, exception queue | [Video](https://www.youtube.com/watch?v=aL833oqBT9M) |
 | 04 | [Payment Reminders](projects/04-payment-reminders) | Finance / AR | Scheduled checks, date logic, escalation stages, no duplicate reminders | – |
 | 05 | [Business Reporting](projects/05-business-reporting) | Operations | Multi-source merge, KPIs calculated in code, AI commentary, HTML report | – |
 | 06 | [Employee Onboarding](projects/06-employee-onboarding) | HR | Multi-step orchestration across Sheets, Drive, Calendar, Gmail and Slack | – |
