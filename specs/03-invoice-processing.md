@@ -2,7 +2,7 @@
 
 **Base.** The existing "Invoice Workflow" (Drive trigger → PDF text → Information Extractor → Sheet → email). Rebuilt as a new FlowPilot workflow; the original is not changed. What it adds: validation, duplicate check, scanned PDFs, an exception path, and a demo entry point.
 
-**Problem.** Supplier invoices arrive as PDFs. Accounts payable retype number, supplier, dates, net, VAT and gross into a register. Typos, missed duplicates, and wrong totals are found late.
+**Problem.** Domestic invoices reach Polish companies through KSeF as XML (receiving since 1 February 2026). Invoices outside KSeF still arrive as PDFs or scans: foreign suppliers with no seat or fixed establishment in Poland, and until the end of 2026 the smallest domestic suppliers. Accounts payable retype number, supplier, dates, net, VAT and gross into a register. Typos, missed duplicates, and wrong totals are found late. KSeF intake (FA(3) XML via the KSeF API) is out of scope here; see the README limitations.
 
 **Example client.** XYZ Logistics, accounting office, e-commerce.
 

@@ -19,6 +19,8 @@
 9. "Demo on fictional data" note.
 10. Link to the project folder in `flowpilot-automations`.
 
+**Check the business problem against current Polish rules before writing it.** A Polish reviewer will. 03 first said "supplier invoices arrive as PDFs", which stopped being true for domestic B2B invoices once KSeF receiving started (1 February 2026). The first fix, written from memory, then wrongly said offline24 invoices reach Polish buyers as PDFs: they arrive through KSeF too. Verify on the official source (for KSeF: ksef.podatki.gov.pl), cite it in the README, and keep the README, spec, site text (EN and PL) and video storyboard saying the same thing.
+
 ## Live demo architecture
 
 - Browser → site server route `/api/demo/<project>` → n8n Webhook (header `X-FlowPilot-Secret`).

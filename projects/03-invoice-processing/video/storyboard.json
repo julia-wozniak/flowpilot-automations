@@ -4,14 +4,14 @@
   "scenes": [
     {
       "type": "card",
-      "duration": 6,
+      "duration": 8,
       "corner_tl": "FlowPilot automation series",
       "corner_tr": "Project 03 · Accounts payable",
       "corner_bl": "Built in n8n by Julia Woźniak",
       "corner_br": "Demo on fictional data",
       "kicker": "AI invoice processing",
       "title": "Invoices that *check themselves*",
-      "text": "Someone used to retype every supplier invoice into a register, and wrong totals or invoices entered twice surfaced at month-end. This workflow has the model read each PDF, checks every number in code, and puts anything that does not add up in front of a person."
+      "text": "Domestic invoices now arrive through KSeF as data. Invoices outside KSeF, above all from foreign suppliers, still come as PDFs and scans that someone retypes. Here the model reads each PDF, code checks every number, and anything that does not add up goes to a person."
     },
     {
       "type": "card",

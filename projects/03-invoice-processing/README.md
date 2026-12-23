@@ -5,7 +5,16 @@
 
 ## The problem
 
-Supplier invoices arrive as PDFs, some of them scans. Someone in accounts payable retypes the number, supplier, dates, net, VAT and gross into a register. Typos, invoices entered twice and totals that do not add up are found late, often at month-end close.
+Since 1 February 2026, Polish companies receive invoices through KSeF, the national e-invoicing system. Domestic suppliers issue them there as structured XML: most since 1 April 2026, the smallest from 1 January 2027. Those invoices need no AI reading, because their fields are already data. An invoice issued in offline mode reaches a Polish buyer through KSeF too, once it gets its KSeF number.
+
+Accounts payable still gets cost invoices that KSeF does not carry, as PDFs or paper scans:
+
+- invoices from foreign suppliers with no seat or fixed establishment in Poland. They are outside KSeF for good, and for a logistics company they are a large share of costs: carriers, workshops, fuel and services abroad.
+- until 31 December 2026, invoices from the smallest domestic suppliers (up to 10,000 zł of invoiced sales a month) and invoices from cash registers.
+
+Someone retypes the number, supplier, dates, net, VAT and gross of each one into a register. Typos, invoices entered twice and totals that do not add up are found late, often at month-end close. This workflow covers that PDF path.
+
+KSeF facts checked on 23 December 2026 against the Ministry of Finance pages [Zakres obowiązkowego KSeF](https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/zakres-obowiazkowego-ksef/), [Etapy wdrożenia KSeF 2.0](https://ksef.podatki.gov.pl/etapy-wdrozenia-ksef/) and [Tryb offline24](https://ksef.podatki.gov.pl/informacje-ogolne-ksef-20/tryb-offline24/).
 
 ## What the workflow does
 
@@ -78,9 +87,12 @@ Run on 2026-12-21 with the real model (OpenRouter, Claude Sonnet 5.5), real Driv
 
 ## Limitations
 
+- No KSeF intake. Invoices in KSeF should be fetched as FA(3) XML through the KSeF API and mapped to the same fields with no model call, then go through the same checks and the same register. This is the natural next step.
+- Suppliers often email a PDF copy of a KSeF invoice as well. That PDF is only a visualization (its QR code carries the KSeF number), and the invoice should be booked from KSeF. The workflow does not recognise such copies yet. With a KSeF intake, the duplicate check would need to compare against KSeF imports too.
+- The sample invoices are Polish ones with a NIP, because that is what the checks validate. Since April 2026 most suppliers like these issue in KSeF, so the samples show the reading and the checks rather than a typical 2027 inbox. For foreign suppliers, the tax ID check needs EU VAT IDs (format and a VIES lookup). Today their invoices go to review.
+- Motorway toll invoices and single tickets (train, air, ferry) are also outside KSeF, but they carry fewer fields than a full invoice, so they go to review.
 - One VAT rate per invoice. An invoice with several rates gets `vat_rate` null and goes to review.
 - The 0.02 tolerance follows the spec. Invoices that round VAT per line can differ by more and then go to review.
-- The NIP check covers Polish suppliers only. Foreign VAT IDs go to review.
 - No check against a supplier master list or purchase orders: the workflow cannot tell that an invoice is unexpected, only that it is inconsistent.
 - The PDF stays in the inbox folder after processing. Moving it to a `Processed` folder is a simple extension.
 - Files above 10 MB are not sent to the model and go to review.
