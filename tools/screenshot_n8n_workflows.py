@@ -58,7 +58,8 @@ button[aria-label="Select trigger node"],
 [data-test-id="canvas-controls"], [data-test-id="canvas-toolbar-column"],
 [data-test-id="canvas-minimap"], [data-test-id="canvas-node-toolbar"],
 [data-test-id="canvas-node-group-toolbar"], [data-test-id="version-updates-panel"],
-[data-test-id="ask-assistant-sidebar"] { display: none !important; }
+[data-test-id="ask-assistant-sidebar"],
+[data-reka-popper-content-wrapper], .el-popper, [role="dialog"] { display: none !important; }
 """
 
 JS_LAYOUT = """() => {

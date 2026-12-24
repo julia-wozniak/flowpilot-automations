@@ -11,7 +11,7 @@ Clients of an accounting office want to know what is changing: KSeF, ZUS contrib
 
 ![The workflow in n8n](screenshots/workflow-canvas.png)
 
-1. Runs every Monday at 07:00 Europe/Warsaw, or by hand.
+1. Runs every Monday at 08:00 Europe/Warsaw, or by hand.
 2. **Searches for recent changes** with six Tavily queries limited to the last month. Three of them search only official sites (gov.pl, podatki.gov.pl, biznes.gov.pl, zus.pl, sejm.gov.pl).
 3. Drops sources already used in earlier posts (n8n data table) and lists official ones first.
 4. **AI picks one topic** with at least two sources, or none. A rule change that already has a post does not qualify.
